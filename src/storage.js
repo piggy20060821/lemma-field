@@ -50,6 +50,7 @@ export function publication(db,item,indexes=[]) {
     statements.push(storeForm(db,id,form));
   }
   statements.push(prepared(db,'INSERT INTO counts(kind,n) SELECT kind,1 FROM catalog WHERE id=? AND is_alias=0 ON CONFLICT(kind) DO UPDATE SET n=n+1',id));
+  statements.push(prepared(db,'INSERT INTO research_fields(field,records) SELECT field,1 FROM catalog WHERE id=? AND is_alias=0 ON CONFLICT(field) DO UPDATE SET records=records+1',id));
   if (kind==='conjecture') {
     statements.push(prepared(db,"INSERT INTO frontier(record_id,priority,state) VALUES(?,0,'open')",id));
   }
@@ -215,6 +216,14 @@ export async function listing(db,params) {
 export async function stats(db) {
   const values=Object.fromEntries((await many(db,'SELECT kind,n FROM counts')).map(r=>[r.kind,r.n]));
   return {theorems:values.theorem??0,conjectures:values.conjecture??0,papers:values.paper??0};
+}
+export async function fieldDirectory(db,params=new URLSearchParams()) {
+  const limit=boundedInt(params,'limit',48,1,100);
+  const after=params.get('after')??'';
+  if(after.length>100) problem(422,'field','Invalid field cursor.');
+  const rows=await many(db,'SELECT field,records FROM research_fields WHERE field>? ORDER BY field LIMIT ?',after,limit+1);
+  const items=rows.slice(0,limit);
+  return {items,nextAfter:rows.length>limit?items.at(-1).field:null};
 }
 export async function neighbors(db,id) {
   return many(db,'SELECT e.source,e.type,c.title FROM edges e JOIN catalog c ON c.id=e.source WHERE e.target=? ORDER BY e.type,e.source LIMIT 101',id);

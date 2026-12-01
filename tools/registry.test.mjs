@@ -37,6 +37,36 @@ function harness(t) {
   }
   return {api,serve,request,reviewer,verifier,sqlite,binding,env};
 }
+test('any ordinary contributor can introduce a field, and only a published record indexes it',async t=>{
+  const h=harness(t);
+  const field='Geometric  measure theory', title='A question on rectifiable measures';
+  const receipt=await h.api('/submissions','POST',{...hypothesis,field,title},null,202);
+  let directory=await h.api('/fields');
+  assert.deepEqual(directory.items,[{field:'Automata theory',records:4},{field:'Number theory',records:1}]);
+  const front=()=>h.serve(h.request('/')).then(r=>r.text());
+  assert.doesNotMatch(await front(),/A question on rectifiable measures|word-canvas|reset-model\.js/);
+  assert.equal((await h.api('/submissions/'+receipt.id,'GET',undefined,receipt.receipt)).status,'queued');
+  await h.api('/ops/review/'+receipt.id,'POST',approve,h.reviewer);
+  directory=await h.api('/fields?limit=1&after=Automata%20theory');
+  assert.deepEqual(directory,{items:[{field:'Geometric measure theory',records:1}],nextAfter:'Geometric measure theory'});
+  assert.match(await front(),/A question on rectifiable measures/);
+  assert.deepEqual((await h.api('/records?field=Geometric%20measure%20theory')).items.map(x=>x.id),[receipt.id]);
+  assert.deepEqual((await h.api('/fields?after=Geometric%20measure%20theory')).items,[{field:'Number theory',records:1}]);
+  await h.api('/submissions','POST',{...hypothesis,field:'Two\nlines'},null,422);
+  const schema=await h.serve(h.request('/openapi.json')).then(r=>r.json());
+  assert.equal(schema.paths['/submissions'].post.requestBody.content['application/json'].schema.properties.field.type,'string');
+  assert(!schema.paths['/submissions'].post.requestBody.content['application/json'].schema.properties.field.enum);
+  const choose=await h.serve(h.request('/submit')).then(r=>r.text());
+  for(const kind of ['conjecture','theorem','paper']) {
+    assert(choose.includes('/submit?kind='+kind));
+    const form=await h.serve(h.request('/submit?kind='+kind)).then(r=>r.text());
+    assert(form.includes('data-kind="'+kind+'"'));
+    assert(!form.includes('checked')&&!form.includes('value="Automata theory"'));
+  }
+  assert(!choose.includes('id="contribution-form"'));
+  const paper=await h.serve(h.request('/library?kind=paper')).then(r=>r.text());
+  assert.match(paper,/No matching contributions/);
+});
 test('every initial public proof has all artifacts and the actual per-target axiom audit',async t=>{
   const h=harness(t);
   const {items}=await h.api('/records?kind=theorem&aliases=1');

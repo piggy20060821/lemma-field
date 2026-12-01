@@ -4,14 +4,14 @@ import {build} from 'esbuild';
 const root=new URL('../',import.meta.url);
 const read=name=>readFile(new URL(name,root),'utf8');
 const hash=s=>createHash('sha256').update(s).digest('hex');
-const [css,client,proof,challenge,referenceRaw,config,seedIndex,previousIndex]=await Promise.all(
-  ['public/site.css','public/site.js','seed/Solution.lean','seed/Challenge.lean','verifier/reference-receipt.json','seed/comparator.json','semantic/seed-index.json','semantic/seed-index-v1.json'].map(read));
+const [css,client,model,proof,challenge,referenceRaw,config,seedIndex,previousIndex]=await Promise.all(
+  ['public/site.css','public/site.js','public/reset-model.js','seed/Solution.lean','seed/Challenge.lean','verifier/reference-receipt.json','seed/comparator.json','semantic/seed-index.json','semantic/seed-index-v1.json'].map(read));
 const reference=JSON.parse(referenceRaw),targets=JSON.parse(config).theorem_names;
 if (reference.outcome!=='accepted'||reference.comparatorExit!==0||reference.proofHash!==hash(proof)||
     reference.challengeHash!==hash(challenge)||reference.logDigest!==hash(reference.transcript)||
     targets.some(name=>!Array.isArray(reference.axiomAudit[name]) || !reference.claims.includes(name)))
   throw Error('Reference proofs, frozen statements and verification evidence must match before building.');
-const assets={css,client,proof,challenge,config,reference,targets,proofHash:hash(proof),challengeHash:hash(challenge),
+const assets={css,client,model,modelTag:hash(model),proof,challenge,config,reference,targets,proofHash:hash(proof),challengeHash:hash(challenge),
   cssTag:hash(css),clientTag:hash(client),seedIndex:JSON.parse(seedIndex).declarations,previousIndex:JSON.parse(previousIndex).declarations};
 for (const form of [...Object.values(assets.seedIndex),...Object.values(assets.previousIndex)]) {
   if (form && (hash(form.canonical)!==form.hash || form.certificate.challengeSha256!==reference.challengeHash))
