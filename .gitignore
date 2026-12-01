@@ -1,0 +1,10 @@
+dist/
+data/
+.lake/
+node_modules/
+*.sqlite*
+.env*
+.DS_Store
+__pycache__/
+*.pyc
+

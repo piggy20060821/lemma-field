@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Lemmafield.Automata.run_append",
+    "Lemmafield.Automata.extend_merge",
+    "Lemmafield.Automata.synchronize_list",
+    "Lemmafield.Euclid.gcd_reduction",
+    "Lemmafield.Euclid.gcd_reduction_reverse",
+    "Lemmafield.Euclid.gcd_orientations"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

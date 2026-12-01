@@ -1,0 +1,50 @@
+import Init
+
+namespace Lemmafield.Automata
+
+/-- Apply the transitions of a word from left to right. -/
+def run {Q A : Type} (step : Q → A → Q) : Q → List A → Q
+  | q, [] => q
+  | q, a :: w => run step (step q a) w
+
+/-- Running a concatenation composes the corresponding word actions. -/
+theorem run_append {Q A : Type} (step : Q → A → Q)
+    (q : Q) (u v : List A) :
+    run step q (u ++ v) = run step (run step q u) v := by
+  sorry
+
+/-- Extend a word that merges a list with an anchor state by one more state. -/
+theorem extend_merge {Q A : Type} (step : Q → A → Q)
+    (q r : Q) (states : List Q) (u v : List A)
+    (merged : ∀ p ∈ states, run step p u = run step q u)
+    (joins : run step (run step r u) v = run step (run step q u) v) :
+    ∀ p ∈ r :: states, run step p (u ++ v) = run step q (u ++ v) := by
+  sorry
+
+/-- Pairwise mergeability implies that any finite list can be merged to one state. -/
+theorem synchronize_list {Q A : Type} (step : Q → A → Q)
+    (q : Q) (states : List Q)
+    (pair : ∀ p r : Q, ∃ w : List A, run step p w = run step r w) :
+    ∃ w : List A, ∀ p ∈ states, run step p w = run step q w := by
+  sorry
+
+end Lemmafield.Automata
+
+namespace Lemmafield.Euclid
+
+/-- One Euclidean reduction preserves the greatest common divisor. -/
+theorem gcd_reduction (m n : Nat) :
+    Nat.gcd m n = Nat.gcd (n % m) m := by sorry
+
+/-- The reverse orientation is useful for rewriting toward the larger pair. -/
+theorem gcd_reduction_reverse (m n : Nat) :
+    Nat.gcd (n % m) m = Nat.gcd m n := by
+  sorry
+
+/-- The two orientations are structurally equivalent via symmetry alone. -/
+theorem gcd_orientations (m n : Nat) :
+    (Nat.gcd m n = Nat.gcd (n % m) m) ↔
+      (Nat.gcd (n % m) m = Nat.gcd m n) := by
+  sorry
+
+end Lemmafield.Euclid

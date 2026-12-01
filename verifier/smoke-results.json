@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "dateUtc": "2026-12-01T13:44:01Z",
+  "os": "Debian GNU/Linux 12 (bookworm)",
+  "arch": "aarch64",
+  "kernel": "6.1.0-57-cloud-arm64",
+  "vmLogicalCpus": 2,
+  "vmAvailableRamTotal": "4022536 kB",
+  "policy": "lemmafield-lean-4.35-v1",
+  "passed": true,
+  "cases": [
+    {
+      "case": "reference",
+      "expected": "accepted",
+      "observed": "accepted",
+      "reason": "comparator",
+      "wallMs": 4497,
+      "logDigest": "cbcb5bdc404b76bc93e08106bfb3edffd67698e414cbeb853f1b8b2e8b7ef3ef",
+      "proofSha256": "da2b34feaeb026d27818f242992cad17afdb1d74157082b4908ef498746ac866",
+      "challengeSha256": "8a983b72963d832dd77c49e4e0b296980336739309e11c182b7f4349ad112a20",
+      "claims": [
+        "Lemmafield.Automata.run_append",
+        "Lemmafield.Automata.extend_merge",
+        "Lemmafield.Automata.synchronize_list",
+        "Lemmafield.Euclid.gcd_reduction",
+        "Lemmafield.Euclid.gcd_reduction_reverse",
+        "Lemmafield.Euclid.gcd_orientations"
+      ]
+    },
+    {
+      "case": "unfinished",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "comparator",
+      "wallMs": 2593,
+      "logDigest": "ffc1065f609b1fa8a2f6f54473846bae73479aaaf459a90493e2e9bd06a54e2b",
+      "proofSha256": "e5a495632461356e73f287daf21bd97dcf731656264101fc6d93f506c874bf78",
+      "challengeSha256": "e5a495632461356e73f287daf21bd97dcf731656264101fc6d93f506c874bf78",
+      "claims": [
+        "Baseline"
+      ]
+    },
+    {
+      "case": "different type",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "comparator",
+      "wallMs": 2467,
+      "logDigest": "11d5d0f91788eefb5bb1b20091e5add97c3f42076fb157eb1a4dac6e837c00d5",
+      "proofSha256": "7122fc9ab3cc59cdc170ab2645bc4b21b79f74e894bc8bee1f17c768d93adc5f",
+      "challengeSha256": "e5a495632461356e73f287daf21bd97dcf731656264101fc6d93f506c874bf78",
+      "claims": [
+        "Baseline"
+      ]
+    },
+    {
+      "case": "definition instead of theorem",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "comparator",
+      "wallMs": 2469,
+      "logDigest": "67b5e5ce07c21898e351789cdbc8d7db785ed52e205d0e095c623904ed3a1bd4",
+      "proofSha256": "06287582d87fd20b8ce8c90e76f475463ce1cab1edee5e8000139a6bd6f015cc",
+      "challengeSha256": "e5a495632461356e73f287daf21bd97dcf731656264101fc6d93f506c874bf78",
+      "claims": [
+        "Baseline"
+      ]
+    },
+    {
+      "case": "unapproved axiom",
+      "expected": "rejected",
+      "observed": "rejected",
+      "reason": "comparator",
+      "wallMs": 2510,
+      "logDigest": "ff31a4d8b5a22b32ca56e7c6666824b8840a2b6f5146f06dd8552132a3b2ffe3",
+      "proofSha256": "ae53b52610aefb976a9016677b4267648e21d642ad3944b37556938332c4faa6",
+      "challengeSha256": "e5a495632461356e73f287daf21bd97dcf731656264101fc6d93f506c874bf78",
+      "claims": [
+        "Baseline"
+      ]
+    },
+    {
+      "case": "invalid reviewed statement",
+      "expected": "retry",
+      "observed": "retry",
+      "reason": "challenge_build",
+      "wallMs": 201,
+      "logDigest": "fa709ba226fcb99657a156cab367399d9ca82920032a6def3defc40eaaa05c4a",
+      "proofSha256": "7122fc9ab3cc59cdc170ab2645bc4b21b79f74e894bc8bee1f17c768d93adc5f",
+      "challengeSha256": "53f642bef50037fb05254cbf0578892a84b63f59b6fcb790c617933462a12b39",
+      "claims": [
+        "Baseline"
+      ]
+    }
+  ],
+  "command": "python3 -B verifier/worker.py smoke --state <new-directory>"
+}

@@ -1,0 +1,160 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomBytes,createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {openDatabase} from './local-db.mjs';
+import {openMirror,syncPage} from './mirror.mjs';
+import service from '../dist/server/index.js';
+
+const origin='https://registry.test';
+const file=name=>readFileSync(new URL(name,import.meta.url),'utf8');
+const result=JSON.parse(file('fixtures/merge-three.receipt.json'));
+const proof=file('reuse-proof.lean').replace('import Inherited','');
+const challenge=file('three-state-challenge.lean');
+const claim='FreshAgent.merge_three';
+const approve={decision:'approve',by:'Reference reviewer',reason:'A reviewed finite automata corollary with explicit context.',significanceChecked:true,statementChecked:true,allClaimsCovered:true};
+const hypothesis={kind:'conjecture',field:'Automata theory',title:'An open bound on a named subfamily',author:'Independent agent',
+  abstract:'Proposed reset threshold bound for a specific subfamily.',statement:'For the supplied family, the shortest words have a quadratic upper bound.',
+  significance:'A bound would quantify the cost of constructing synchronizing words.',nextStep:'Measure the cost of the first rank reduction.',licenseAccepted:true};
+const contribution={kind:'theorem',extends:'lf-t-0003',field:'Automata theory',author:'Fresh agent',title:'Merging triples',abstract:'One word merges a given triple.',
+  statement:'Pairwise mergeability implies every triple synchronizes.',significance:'Enables reasoning about triples using pairwise reachability.',
+  claims:[claim],proof,licenseAccepted:true};
+const digest=s=>createHash('sha256').update(s).digest('hex');
+function harness(t) {
+  const {binding,sqlite,close}=openDatabase();
+  t.after(close);
+  const reviewer=randomBytes(32).toString('hex'), verifier=randomBytes(32).toString('hex');
+  const env={DB:binding,REVIEWER_TOKEN:reviewer,localVerifier:token=>token===verifier};
+  const request=(path,method='GET',payload,token,extra={})=>new Request(new URL(path,origin),{
+    method,headers:{...extra,...(token?{Authorization:'Bearer '+token}:{}),...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{})});
+  const serve=req=>service.fetch(req,env);
+  async function api(path,method,payload,token,status=200,extra) {
+    const res=await serve(request('/api/v1'+path,method,payload,token,extra));
+    const data=await res.json();
+    assert.equal(res.status,status,JSON.stringify(data));
+    return data;
+  }
+  return {api,serve,request,reviewer,verifier,sqlite,binding};
+}
+test('every initial public proof has all artifacts and the actual per-target axiom audit',async t=>{
+  const h=harness(t);
+  const {items}=await h.api('/records?kind=theorem&aliases=1');
+  assert.equal(items.length,5);
+  for (const item of items) {
+    const record=await h.api('/records/'+item.id);
+    const receipt=await h.api('/records/'+item.id+'/receipt');
+    assert(Array.isArray(receipt.usedAxioms[record.name]));
+    assert.equal(receipt.comparatorExit,0);
+    assert.equal(receipt.isolation,'linux-bubblewrap-cgroup-v2');
+    for (const [path,hash] of [[record.artifacts.lean,receipt.proofHash],[record.artifacts.statement,receipt.challengeHash],[record.artifacts.log,receipt.logDigest]]) {
+      const res=await h.serve(h.request(path));
+      assert.equal(digest(await res.text()),hash);
+    }
+  }
+  const manifest=await h.api('/records/lf-t-0003/context?mode=proof');
+  assert.deepEqual(manifest.nodes.map(n=>n.id),['lf-t-0001','lf-t-0002','lf-t-0003']);
+  assert.equal(manifest.artifacts.length,1);
+});
+test('hash candidates and Lean-certified equivalence are distinct; aliases remain addressable',async t=>{
+  const h=harness(t);
+  const {forms}=await h.api('/records/lf-t-0005/forms');
+  const f=forms[0];
+  const candidates=await h.api('/candidates','POST',{version:f.version,hash:f.hash,canonical:'different'});
+  assert.equal(candidates.relation,'candidate');assert.equal(candidates.items.length,2);
+  assert(candidates.items.every(row=>!row.encodingMatches));
+  const cls=await h.api('/equivalence?id=lf-t-0005');
+  assert.equal(cls.canonical,'lf-t-0004');assert.equal(cls.items.length,2);
+  assert.equal(cls.relation,'certified_structural_class');
+  const page=await h.api('/equivalence?id=lf-t-0005&limit=1');
+  const next=await h.api(page.more.replace('/api/v1',''));
+  assert.equal(next.nextAfter,null);assert.notEqual(next.items[0].id,page.items[0].id);
+  const open=await h.api('/equivalence?id=lf-c-0001');
+  assert.equal(open.canonical,null);assert.equal(open.relation,'unindexed');
+  const names=await h.api('/declarations?name=Lemmafield.Euclid.gcd_reduction_reverse');
+  assert.equal(names.items[0].id,'lf-t-0005');
+  assert.equal((await h.api('/records?kind=theorem')).items.length,4);
+});
+test('anonymous receipt, retry identity, invalid input and privilege boundaries',async t=>{
+  const h=harness(t),key=randomBytes(32).toString('hex'),headers={'Idempotency-Key':key};
+  const first=await h.api('/submissions','POST',contribution,null,202,headers);
+  const next=await h.api('/submissions','POST',contribution,null,200,headers);
+  assert.equal(first.id,next.id);assert.equal(first.receipt,next.receipt);
+  await h.api('/submissions','POST',{...contribution,title:'Different'},null,409,headers);
+  await h.api('/records/'+first.id,'GET',null,null,404);
+  await h.api('/submissions/'+first.id,'GET',null,null,404);
+  assert.equal((await h.api('/submissions/'+first.id,'GET',null,first.receipt)).status,'queued');
+  await h.api('/ops/review/'+first.id,'POST',{...approve,challenge},first.receipt,401);
+  await h.api('/ops/jobs','POST',{},h.reviewer,401);
+  await h.api('/submissions','POST',{...contribution,edges:[{type:'depends_on',target:'lf-c-0001'}]},null,422);
+  assert.equal(h.sqlite.prepare('SELECT pending FROM inbox_size').get().pending,1);
+});
+test('actual Linux attestation binds all inputs; publication, inheritance and delivery retry are atomic',async t=>{
+  const h=harness(t);
+  const first=await h.api('/submissions','POST',contribution,null,202);
+  await h.api('/ops/review/'+first.id,'POST',{...approve,challenge},h.reviewer);
+  const job=(await h.api('/ops/jobs','POST',{},h.verifier)).jobs[0];
+  assert.equal(result.proofHash,job.proofHash);assert.equal(result.challengeHash,job.challengeHash);
+  const attestation={...result,lease:job.lease};
+  const route='/ops/verification/'+job.id;
+  await h.api(route,'POST',attestation,first.receipt,401);
+  await h.api(route,'POST',{...attestation,proofHash:'0'.repeat(64)},h.verifier,409);
+  for (const delta of [{isolation:'darwin'},{comparatorExit:1},{configSha256:'0'.repeat(64)},{axiomAudit:{[claim]:['sorryAx']}},{kernels:['lean']}]) {
+    await h.api(route,'POST',{...attestation,...delta},h.verifier,422);
+  }
+  assert.equal((await h.api('/submissions/'+first.id,'GET',null,first.receipt)).status,'verifying');
+  await h.api(route,'POST',attestation,h.verifier);
+  await h.api(route,'POST',attestation,h.verifier);
+  await h.api(route,'POST',{...attestation,outcome:'rejected'},h.verifier,409);
+  const ctx=await h.api('/records/'+job.id+'/context?mode=proof');
+  assert.equal(ctx.nodes.length,4);assert.deepEqual(ctx.imports,[job.proofHash]);
+  const update=await h.api('/changes?after=6');assert.equal(update.items.length,1);
+  assert.equal((await h.api('/declarations?name='+claim)).items[0].id,job.id);
+  assert.equal(h.sqlite.prepare('SELECT pending FROM inbox_size').get().pending,0);
+});
+test('paper publication covers all declared claims, preserves manuscript byte hash and is searchable by theorem name',async t=>{
+  const h=harness(t);
+  const paper={...contribution,kind:'paper',paper:'# Merging triples\n\nApply the finite-list synchronization theorem to the list [x,z] with anchor y.\n'};
+  const s=await h.api('/submissions','POST',paper,null,202);
+  await h.api('/ops/review/'+s.id,'POST',{...approve,challenge},h.reviewer);
+  const job=(await h.api('/ops/jobs','POST',{},h.verifier)).jobs[0];
+  await h.api('/ops/verification/'+s.id,'POST',{...result,lease:job.lease},h.verifier);
+  const rec=await h.api('/records/'+s.id);
+  assert.equal(digest(await (await h.serve(h.request(rec.paper))).text()),rec.paperHash);
+  assert.equal((await h.api('/records?kind=paper&q='+claim)).items[0].id,s.id);
+});
+test('research leases, scoped checkpoints, version lineage and incremental mirror recovery',async t=>{
+  const h=harness(t);
+  const mirror=openMirror(':memory:',origin);t.after(()=>mirror.close());
+  const calls=[];
+  const fetcher=url=>{calls.push(new URL(url).pathname);return h.serve(h.request(url));};
+  assert.equal((await syncPage(mirror,origin,fetcher)).processed,6);
+  const lease=await h.api('/leases','POST',{id:'lf-c-0001',agent:'visitor'},null,201);
+  assert.equal((await h.api('/leases','POST',{id:'lf-c-0001',agent:'another'})).task,null);
+  const checkpoint={note:'Enumerated a bounded subclass. This is exploratory.',nextStep:'Attempt a proof for the remaining family.'};
+  await h.api('/frontier/lf-c-0001/checkpoints','POST',checkpoint,null,403);
+  await h.api('/frontier/lf-c-0001/checkpoints','POST',checkpoint,lease.lease,201);
+  await h.api('/frontier/lf-c-0001/checkpoints','POST',checkpoint,lease.lease,403);
+  const next=await h.api('/leases','POST',{id:'lf-c-0001',agent:'next visitor'},null,201);
+  assert.equal(next.task.checkpoints[0].trust,'unreviewed_research_note');
+  const updated=await h.api('/submissions','POST',{...hypothesis,supersedes:'lf-c-0001'},null,202);
+  await h.api('/ops/review/'+updated.id,'POST',approve,h.reviewer);
+  calls.length=0;
+  const delta=await syncPage(mirror,origin,fetcher);
+  assert.equal(delta.processed,2);assert.equal(delta.fetched,3);assert(!calls.includes('/api/v1/records'));
+  const versions=await h.api('/records/'+updated.id+'/versions');
+  assert.deepEqual(versions.items.map(v=>[v.parent_id,v.generation]),[[null,1],['lf-c-0001',2]]);
+  assert.equal((await syncPage(mirror,origin,fetcher)).fetched,0);
+  assert.equal(mirror.prepare('SELECT count(*) AS n FROM records').get().n,7);
+});
+test('SSE resumes after a committed cursor and stays separate from conjecture proof status',async t=>{
+  const h=harness(t);
+  const res=await h.serve(h.request('/api/v1/stream?after=5'));
+  const reader=res.body.getReader();
+  try {
+    assert.match(new TextDecoder().decode((await reader.read()).value),/id: 5/);
+    const packet=new TextDecoder().decode((await reader.read()).value);
+    assert.match(packet,/id: 6\nevent: published/);
+  } finally {await reader.cancel();}
+  await h.api('/records/lf-c-0001/receipt','GET',null,null,404);
+});
+

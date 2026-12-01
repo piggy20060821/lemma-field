@@ -1,0 +1,6 @@
+'Lemmafield.Automata.run_append' does not depend on any axioms
+'Lemmafield.Automata.extend_merge' depends on axioms: [propext]
+'Lemmafield.Automata.synchronize_list' depends on axioms: [propext]
+'Lemmafield.Euclid.gcd_reduction' depends on axioms: [propext, Quot.sound]
+'Lemmafield.Euclid.gcd_reduction_reverse' depends on axioms: [propext, Quot.sound]
+'Lemmafield.Euclid.gcd_orientations' does not depend on any axioms

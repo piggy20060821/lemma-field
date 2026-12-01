@@ -1,0 +1,17 @@
+# Proof worker
+
+Run `python3 -B verifier/reproduce-reference.py` with Lean 4.35.0 to reproduce the SHA-pinned reference receipt. The initial receipt identifies the operating system and the exact scope of its Comparator run.
+
+The measured Linux run is recorded in [smoke-results.json](smoke-results.json). Run `python3 -B verifier/worker.py smoke --state /path/to/new-directory` on a configured Linux worker to regenerate all cases.
+
+The public queue accepts a single UTF-8 Lean module with Lean core and Std. An editor independently supplies the trusted challenge and approves every named claim. Published sources can be made self-contained by including their required definitions and lemmas. The gate checks each listed theorem and its transitive proof dependencies.
+
+The GitHub workflow runs the reference proofs, four rejection controls, and a retry control for a faulty editorial specification on a main-branch change to the verifier. Set the repository variable `LEMMAFIELD_QUEUE_ENABLED` to `true` when unattended workers can reach their registry. The scheduled worker takes one lease at a time and reuses each installed toolchain for up to eight submissions. Each lease and each receipt gets a fresh OIDC token. After the first job, new starts share a four-minute window. A manual queue dispatch starts another run. GitHub mints a short-lived OIDC identity token with the HTTPS registry origin as its audience. The registry verifies the repository, protected workflow identity, main ref, and event type. Set the repository variable `LEMMAFIELD_ORIGIN` when the registry moves.
+
+On a dedicated Linux host, install Bubblewrap, systemd with cgroup v2, Git, the POSIX which utility, zstd, Python 3.10+, and Node 22+. Set `LEMMAFIELD_LEAN` to a new installation directory, then run `bash verifier/setup-linux.sh`. A non-root user with a working user systemd manager can run `python3 -B verifier/worker.py smoke`. GitHub-hosted jobs use a resource-limited system service with their unprivileged runner UID.
+
+The controller creates one read-only input bundle. A fresh offline filesystem mounts the toolchain and required files. Independent private PID and mount namespaces isolate statement and solution builds, with writable storage confined to a fresh build cache and tmpfs. The whole process tree shares a 4 GiB memory ceiling, a 200% CPU quota, a 160-task ceiling, and a nine-minute wall-time budget. The verifier builds and exports each side and passes those exact NDJSON bytes to the pinned official `lake comparator --paranoid`. The default kernel and all five bundled independent checkers must accept.
+
+For each claim the trusted auditor calls the official `Lake.Check.checkAxioms` against the identical solution export. It checks the full standard whitelist, then removes each allowed axiom in turn. Only the rejection naming that removed axiom counts as a dependency. The receipt contains the full closure for each target, both export digests, the exact source digests, and a SHA-256 of the normalized transcript. Transcript rows derive from the checker exit status and the auditor. A sandbox failure, timeout, or faulty reviewed challenge is retryable.
+
+Reference implementations of the export target list and dependency checker are in Lean's [Check.lean](https://github.com/leanprover/lean4/blob/v4.35.0/src/lake/Lake/CLI/Check.lean) and [Axioms.lean](https://github.com/leanprover/lean4/blob/v4.35.0/src/lake/Lake/Check/Axioms.lean). The initial source digests and release binary checksums are pinned in the scripts.

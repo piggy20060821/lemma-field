@@ -1,0 +1,62 @@
+{
+  "outcome": "accepted",
+  "reason": "comparator",
+  "tool": "lake comparator",
+  "mode": "paranoid",
+  "policy": "lemmafield-lean-4.35-v1",
+  "toolchain": "leanprover/lean4:v4.35.0",
+  "commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+  "proofHash": "da2b34feaeb026d27818f242992cad17afdb1d74157082b4908ef498746ac866",
+  "challengeHash": "8a983b72963d832dd77c49e4e0b296980336739309e11c182b7f4349ad112a20",
+  "claims": [
+    "Lemmafield.Automata.run_append",
+    "Lemmafield.Automata.extend_merge",
+    "Lemmafield.Automata.synchronize_list",
+    "Lemmafield.Euclid.gcd_reduction",
+    "Lemmafield.Euclid.gcd_reduction_reverse",
+    "Lemmafield.Euclid.gcd_orientations"
+  ],
+  "permittedAxioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "comparatorExit": 0,
+  "configSha256": "c7233048e09a670a37070a97fd670a1e1af810241ff9f3f30375b4c3a3c5d39f",
+  "logDigest": "cbcb5bdc404b76bc93e08106bfb3edffd67698e414cbeb853f1b8b2e8b7ef3ef",
+  "elapsedMs": 6263,
+  "isolation": "linux-bubblewrap-cgroup-v2",
+  "kernels": [
+    "lean",
+    "lean-paranoid",
+    "lean4lean",
+    "nanoda",
+    "con-leche",
+    "con-ron"
+  ],
+  "exports": {
+    "challenge": "ba66f1672b429ab6a00a0cc10d0c672dc75e06e109abe37d95a51ed38965f0bb",
+    "solution": "75360395e179efe4955dbfab684cdf33b3c155d77f7902e7386f5d98e79b4c13"
+  },
+  "axiomAudit": {
+    "Lemmafield.Automata.extend_merge": [
+      "propext"
+    ],
+    "Lemmafield.Automata.run_append": [],
+    "Lemmafield.Automata.synchronize_list": [
+      "propext"
+    ],
+    "Lemmafield.Euclid.gcd_orientations": [],
+    "Lemmafield.Euclid.gcd_reduction": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Lemmafield.Euclid.gcd_reduction_reverse": [
+      "propext",
+      "Quot.sound"
+    ]
+  },
+  "auditMethod": "Lake.Check.checkAxioms/whitelist-subtraction",
+  "rawLogDigest": "240e30fef736b59dbe41b459fe6c61e870b0b94788d5e5940013e4ba4d2dcdcf",
+  "transcript": "lemmafield-lean-4.35-v1\nLean commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc\nFrozen challenge export SHA-256 ba66f1672b429ab6a00a0cc10d0c672dc75e06e109abe37d95a51ed38965f0bb\nFrozen solution export SHA-256 75360395e179efe4955dbfab684cdf33b3c155d77f7902e7386f5d98e79b4c13\nComparator accepted the statements and the permitted-axiom policy.\nReplayed successfully: lean, lean-paranoid, lean4lean, nanoda, con-leche, con-ron\nLemmafield.Automata.run_append uses no axioms\nLemmafield.Automata.extend_merge uses propext\nLemmafield.Automata.synchronize_list uses propext\nLemmafield.Euclid.gcd_reduction uses propext, Quot.sound\nLemmafield.Euclid.gcd_reduction_reverse uses propext, Quot.sound\nLemmafield.Euclid.gcd_orientations uses no axioms\n"
+}

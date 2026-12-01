@@ -1,0 +1,12 @@
+lemmafield-lean-4.35-v1
+Lean commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc
+Frozen challenge export SHA-256 ba66f1672b429ab6a00a0cc10d0c672dc75e06e109abe37d95a51ed38965f0bb
+Frozen solution export SHA-256 75360395e179efe4955dbfab684cdf33b3c155d77f7902e7386f5d98e79b4c13
+Comparator accepted the statements and the permitted-axiom policy.
+Replayed successfully: lean, lean-paranoid, lean4lean, nanoda, con-leche, con-ron
+Lemmafield.Automata.run_append uses no axioms
+Lemmafield.Automata.extend_merge uses propext
+Lemmafield.Automata.synchronize_list uses propext
+Lemmafield.Euclid.gcd_reduction uses propext, Quot.sound
+Lemmafield.Euclid.gcd_reduction_reverse uses propext, Quot.sound
+Lemmafield.Euclid.gcd_orientations uses no axioms
