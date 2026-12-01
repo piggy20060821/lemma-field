@@ -56,7 +56,7 @@ h1 { font-size:clamp(2.15rem,3.5vw,3rem); font-weight:680; letter-spacing:-.053e
 .search-form input { min-width:0; width:100%; border:0; outline:0; color:var(--ink); background:transparent; font-size:1rem; }
 .search-form input:focus-visible { outline:0; }
 .search-form input::placeholder { color:#566b79; opacity:1; }
-.search-form button { min-height:2.18rem; background:#f3f6f7; }
+.search-form button { flex:none; white-space:nowrap; min-height:2.18rem; background:#f3f6f7; }
 .feed-card,.rail-panel,.agent-panel,.directory-card,.contribution-options,.entry-form,.receipt-panel,.side-panel { border:1px solid var(--line); background:var(--paper); border-radius:.55rem; }
 .feed-card { margin-top:1.05rem; overflow:hidden; }
 .feed-heading,.rail-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; }

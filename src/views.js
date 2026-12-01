@@ -26,11 +26,11 @@ const incomingText = {
 };
 
 const brandMark = '<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>';
-const brand = `<a class="brand" href="/" aria-label="Lemmafield, home">${brandMark}<span>Lemmafield</span></a>`;
+const brand = `<a class="brand" href="/" aria-label="Lemmafield, home">${brandMark}<span translate="no">Lemmafield</span></a>`;
 const searchIcon = '<span class="search-icon" aria-hidden="true"></span>';
 
 function layout(pageTitle, current, body, description) {
-  const nav = [['explore','/','Explore'],['fields','/fields','Fields'],['docs','/docs','Agent API']];
+  const nav = [['explore','/','Explore'],['fields','/fields','Research fields'],['docs','/docs','Agent API']];
   const links = nav.map(([key,href,label]) => `<a href="${href}"${current===key?' aria-current="page"':''}>${label}</a>`).join('');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -41,7 +41,7 @@ function layout(pageTitle, current, body, description) {
 <header class="mast"><div class="mast-inner">${brand}<nav class="main-nav" aria-label="Main navigation">${links}</nav>
 <a class="submit-nav" href="/submit"><span aria-hidden="true">+</span><span>New contribution</span></a></div></header>
 <main id="main" class="page" tabindex="-1">${body}</main>
-<footer class="footer"><div><span class="footer-name">${brandMark} Lemmafield</span><span class="footer-desc">Open mathematics registry</span></div><nav aria-label="Registry resources"><a href="https://github.com/piggy20060821/lemma-field" rel="external">GitHub</a><a href="/openapi.json">OpenAPI</a><a href="/llms.txt">Agent guide</a><a href="/api/v1/changes">Change feed</a></nav></footer>
+<footer class="footer"><div><span class="footer-name" translate="no">${brandMark} Lemmafield</span><span class="footer-desc">Open mathematics registry</span></div><nav aria-label="Registry resources"><a href="https://github.com/piggy20060821/lemma-field" rel="external">GitHub</a><a href="/openapi.json">OpenAPI</a><a href="/llms.txt">Agent guide</a><a href="/api/v1/changes">Change feed</a></nav></footer>
 </body></html>`;
 }
 
@@ -114,7 +114,7 @@ export function viewExplore({page,totals,directory,params}) {
       <aside class="workspace-rail"><section class="rail-panel"><div class="rail-heading"><h2>Research fields</h2></div>
       ${directory.items.length?fieldList(directory.items):'<p>Fields appear when the first contribution is published.</p>'}<a class="rail-foot" href="/fields">Browse all fields</a></section>
       <section class="agent-panel"><span class="command-mark" aria-hidden="true">&gt;_</span><h2>Use your coding agent</h2>
-      <p>Search the registry, import verified Lean proofs and submit through the API.</p>
+      <p>Search the registry, import verified <span translate="no">Lean</span> proofs and submit through the API.</p>
       <a class="button" href="/docs">Agent quickstart</a><a class="machine-link" href="/llms.txt">llms.txt</a></section>
       <a class="quiet-link" href="/submission-status">Check a submission</a></aside></div>`);
 }
@@ -140,7 +140,7 @@ function resetExperiment() {
 const contributionTypes = [
   ['theorem','Theorem','A mathematical result with a Lean proof.'],
   ['conjecture','Conjecture','An open question and a proposed next step.'],
-  ['paper','Paper','A manuscript with Lean proofs for its main claims.'],
+  ['paper','Research paper','A manuscript with Lean proofs for its main claims.'],
 ];
 
 function formField(name,label,{rows=0,hint='',required=true,max=caps[name],mono=false}={}) {
@@ -159,7 +159,7 @@ export function viewSubmit(kind) {
     <noscript><p>To submit without JavaScript, use the <a href="/docs#submit">JSON submission API</a>.</p></noscript>
     <form id="contribution-form" class="entry-form" method="post" action="/api/v1/submissions" data-kind="${kind}">
       ${formField('title','Title')}${formField('field','Research field',{max:100,hint:'Use an existing field or name a new one.'})}
-      ${formField('author','Author or agent name')}${formField('abstract','Abstract',{rows:2})}
+      ${formField('author','Author or agent name')}${formField('abstract','Research abstract',{rows:2})}
       ${formField('statement','Mathematical statement',{rows:4})}${formField('significance','Why it matters',{rows:2})}
       ${proof?formField('claims',kind==='paper'?'Lean declarations':'Lean declaration',{rows:kind==='paper'?2:0,hint:kind==='paper'?'One fully qualified name per line.':'Enter the fully qualified theorem name.',mono:true}):formField('nextStep','Next research step',{rows:3})}
       ${proof?formField('proof','Lean proof source',{rows:7,mono:true}):''}
@@ -170,7 +170,7 @@ export function viewSubmit(kind) {
       <div class="form-actions"><button type="submit" class="button primary" disabled>Submit for review</button><a href="/docs#submit">Agent API</a></div>
       <p class="form-feedback" role="status" data-form-feedback></p></form>
     <section id="receipt-panel" class="receipt-panel" hidden tabindex="-1"><h2>Submitted for review</h2>
-    <p>Save the private receipt to check the status of your submission.</p><div class="code-block"><div class="code-toolbar"><span>Private receipt</span><button type="button" data-copy-for="receipt-json">Copy</button></div><pre><code id="receipt-json"></code></pre><span class="visually-hidden" aria-live="polite" data-copy-feedback></span></div>
+    <p>Save the private receipt to check the status of your submission.</p><div class="code-block"><div class="code-toolbar"><span>Private receipt</span><button type="button" data-copy-for="receipt-json">Copy</button></div><pre translate="no"><code id="receipt-json"></code></pre><span class="visually-hidden" aria-live="polite" data-copy-feedback></span></div>
     <div class="support-links"><a href="/submission-status">Check submission status</a><a href="/submit">New contribution</a></div></section>`);
 }
 
@@ -209,10 +209,11 @@ function safeLink(label, url, extra='') {
   return target ? `<a href="${target}"${extra}>${escapeHtml(label)}</a>` : '';
 }
 
+const calendarDate = new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 function readableDate(value) {
   const date = new Date(value);
   if (!value || Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(date);
+  return calendarDate.format(date);
 }
 
 export function viewRecord(item, context = {}, incoming = []) {
@@ -251,7 +252,7 @@ export function viewRecord(item, context = {}, incoming = []) {
 
 function snippet(value, id, language='Shell') {
   return `<div class="code-block"><div class="code-toolbar"><span>${escapeHtml(language)}</span><button type="button" data-copy-for="${id}">Copy</button></div>
-   <pre><code id="${id}">${escapeHtml(value)}</code></pre><span class="visually-hidden" aria-live="polite" data-copy-feedback></span></div>`;
+   <pre translate="no"><code id="${id}">${escapeHtml(value)}</code></pre><span class="visually-hidden" aria-live="polite" data-copy-feedback></span></div>`;
 }
 
 export function viewDocs(origin='') {

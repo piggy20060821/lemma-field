@@ -1,0 +1,37 @@
+{
+  "scope": "Warm loopback HTTP on an isolated synthetic catalog",
+  "node": "v22.16.0",
+  "cpu": "Apple M3",
+  "os": "darwin 25.5.0",
+  "memoryGiB": 24,
+  "started": "2026-12-01T16:30:19.449Z",
+  "workerSha256": "64324938e19176414856fb0ebae25471ec50a4d6616d6d4fe246987eae5a502a",
+  "runs": [
+    {
+      "path": "/",
+      "requests": 512,
+      "concurrency": 8,
+      "p50Ms": 1.854,
+      "p95Ms": 3.994,
+      "p99Ms": 4.587,
+      "requestsPerSecond": 3488.6
+    },
+    {
+      "path": "/api/v1/fields?limit=8",
+      "requests": 512,
+      "concurrency": 8,
+      "p50Ms": 0.798,
+      "p95Ms": 1.717,
+      "p99Ms": 2.495,
+      "requestsPerSecond": 8871.1
+    }
+  ],
+  "openAndMigrateMs": 1022.044,
+  "rows": 1000000,
+  "canonicalRows": 937500,
+  "fields": 10,
+  "directoryPlan": [
+    "SEARCH research_fields USING PRIMARY KEY (field>?)"
+  ],
+  "serverPeakRssMiB": 89.86
+}
