@@ -5,8 +5,6 @@ const arxiv = 'https://arxiv.org/abs/2508.15655';
 const survey = [{ title: 'Volkov · Synchronization of finite automata', url: 'https://doi.org/10.4213/rm10005e' }];
 const mathSource = [{ title: 'Lean core · Nat.gcd_rec', url: 'https://github.com/leanprover/lean4/blob/v4.35.0/src/Init/Data/Nat/Gcd.lean' }];
 
-export const fields = [automata, number, 'Algebra', 'Analysis', 'Combinatorics', 'Geometry', 'Logic & foundations', 'Probability', 'Other'];
-
 const founding = {
   author: 'Lemmafield reference library', origin: 'reference', published: '2026-12-01T00:00:00Z',
   license: { lean: 'Apache-2.0', text: 'CC-BY-4.0' },

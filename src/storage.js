@@ -216,6 +216,35 @@ export async function stats(db) {
   const values=Object.fromEntries((await many(db,'SELECT kind,n FROM counts')).map(r=>[r.kind,r.n]));
   return {theorems:values.theorem??0,conjectures:values.conjecture??0,papers:values.paper??0};
 }
+export async function fieldDirectory(db,params=new URLSearchParams()) {
+  const limit=boundedInt(params,'limit',48,1,100);
+  const after=params.get('after')??'';
+  if(after.length>100) problem(422,'field','Invalid field cursor.');
+  // Seek once per distinct name in the published-only index, including fields from older releases.
+  const rows=await many(db,`WITH RECURSIVE names(field) AS (
+    SELECT (SELECT field FROM catalog WHERE is_alias=0 AND field>? ORDER BY field LIMIT 1)
+    UNION ALL SELECT (SELECT field FROM catalog WHERE is_alias=0 AND field>names.field ORDER BY field LIMIT 1)
+    FROM names WHERE field IS NOT NULL LIMIT ?
+  ) SELECT names.field,counts.records FROM names LEFT JOIN research_fields counts USING(field)
+    WHERE names.field IS NOT NULL ORDER BY names.field`,after,limit+1);
+  const items=rows.slice(0,limit);
+  const missing=items.filter(row=>row.records==null).map(row=>row.field);
+  if(missing.length) {
+    // Populate only unseen counts. The trigger maintains cached values in the publication transaction.
+    const values=missing.map(()=>'(?)').join(',');
+    const markers=missing.map(()=>'?').join(',');
+    const result=await db.batch([
+      prepared(db,`WITH requested(field) AS (VALUES ${values})
+        INSERT OR IGNORE INTO research_fields(field,records)
+        SELECT r.field,(SELECT count(*) FROM catalog c WHERE c.is_alias=0 AND c.field=r.field)
+        FROM requested r WHERE NOT EXISTS(SELECT 1 FROM research_fields f WHERE f.field=r.field)`,...missing),
+      prepared(db,'SELECT field,records FROM research_fields WHERE field IN ('+markers+')',...missing)
+    ]);
+    const counts=new Map(result[1].results.map(row=>[row.field,row.records]));
+    for(const row of items) if(row.records==null) row.records=counts.get(row.field);
+  }
+  return {items,nextAfter:rows.length>limit?items.at(-1).field:null};
+}
 export async function neighbors(db,id) {
   return many(db,'SELECT e.source,e.type,c.title FROM edges e JOIN catalog c ON c.id=e.source WHERE e.target=? ORDER BY e.type,e.source LIMIT 101',id);
 }

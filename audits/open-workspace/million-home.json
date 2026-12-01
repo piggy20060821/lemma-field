@@ -1,0 +1,49 @@
+{
+  "scope": "Warm loopback HTTP on an isolated synthetic catalog",
+  "node": "v22.16.0",
+  "cpu": "Apple M3",
+  "os": "darwin 25.5.0",
+  "memoryGiB": 24,
+  "started": "2026-12-01T16:37:38.238Z",
+  "workerSha256": "4b92ff986143d598c38e69e5ddc5f6470965579ecd58253fb152a770b988e67b",
+  "runs": [
+    {
+      "path": "/",
+      "requests": 512,
+      "concurrency": 8,
+      "p50Ms": 2.05,
+      "p95Ms": 4.527,
+      "p99Ms": 5.258,
+      "requestsPerSecond": 3093.6
+    },
+    {
+      "path": "/api/v1/fields?limit=8",
+      "requests": 512,
+      "concurrency": 8,
+      "p50Ms": 0.976,
+      "p95Ms": 2.374,
+      "p99Ms": 3.259,
+      "requestsPerSecond": 6611.6
+    }
+  ],
+  "openAndMigrateMs": 3939.96,
+  "rows": 1000000,
+  "canonicalRows": 937500,
+  "firstDirectoryMs": 77.17,
+  "fields": 10,
+  "directoryPlan": [
+    "CO-ROUTINE names",
+    "SETUP",
+    "SCAN CONSTANT ROW",
+    "SCALAR SUBQUERY 1",
+    "SEARCH catalog USING COVERING INDEX catalog_public_fields (field>?)",
+    "RECURSIVE STEP",
+    "SCAN names",
+    "CORRELATED SCALAR SUBQUERY 3",
+    "SEARCH catalog USING COVERING INDEX catalog_public_fields (field>?)",
+    "SCAN names",
+    "SEARCH counts USING PRIMARY KEY (field=?) LEFT-JOIN",
+    "USE TEMP B-TREE FOR ORDER BY"
+  ],
+  "serverPeakRssMiB": 89.59
+}

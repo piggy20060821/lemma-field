@@ -1,3 +1,5 @@
+import {caps} from './http.js';
+
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
@@ -13,37 +15,33 @@ function allowedLink(value) {
 }
 
 const recordPath = id => '/records/' + encodeURIComponent(id);
-const trackPath = id => '/tracks/' + encodeURIComponent(id);
 const shownKind = { theorem: 'Theorem', conjecture: 'Conjecture', paper: 'Paper' };
-const pluralKind = { theorem: 'Theorems', conjecture: 'Conjectures', paper: 'Papers' };
 const relText = {
-  depends_on: 'Depends on', builds_on: 'Builds on', cites: 'Cites', addresses: 'Addresses',
+  imports: 'Imports', kernel_uses: 'Proof uses', depends_on: 'Depends on', builds_on: 'Builds on', cites: 'Cites', addresses: 'Addresses',
   resolves: 'Resolves', equivalent_to: 'Equivalent to',
 };
 const incomingText = {
-  depends_on: 'Used by', builds_on: 'Continued by', cites: 'Cited by', addresses: 'Addressed by',
+  imports: 'Imported by', kernel_uses: 'Used in proof', depends_on: 'Prerequisite for', builds_on: 'Continued by', cites: 'Cited by', addresses: 'Addressed by',
   resolves: 'Resolved by', equivalent_to: 'Equivalent to',
 };
 
 const brandMark = '<span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>';
-const brand = `<a class="brand" href="/" aria-label="Lemmafield, home">${brandMark}<span>Lemmafield</span></a>`;
-const terminalIcon = '<span aria-hidden="true" class="terminal-icon">›_</span>';
+const brand = `<a class="brand" href="/" aria-label="Lemmafield, home">${brandMark}<span translate="no">Lemmafield</span></a>`;
 const searchIcon = '<span class="search-icon" aria-hidden="true"></span>';
-const nodesIcon = '<span class="route-icon" aria-hidden="true"><i></i><i></i><i></i></span>';
 
 function layout(pageTitle, current, body, description) {
-  const nav = [['atlas','/','Atlas'],['library','/library','Library'],['docs','/docs','Agent API']];
+  const nav = [['explore','/','Explore'],['fields','/fields','Research fields'],['docs','/docs','Agent API']];
   const links = nav.map(([key,href,label]) => `<a href="${href}"${current===key?' aria-current="page"':''}>${label}</a>`).join('');
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f8f9fc"><meta name="description" content="${escapeHtml(description || 'Explore verified Lean mathematics and its dependencies in the Lemmafield research atlas.')}">
+<meta name="theme-color" content="#1e2b36"><meta name="description" content="${escapeHtml(description || 'Explore published Lean proofs, papers and open conjectures from contributors across mathematics.')}">
 <title>${escapeHtml(pageTitle)} · Lemmafield</title><link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script>
 <link rel="alternate" type="application/json" title="Agent API" href="/openapi.json"></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="mast-inner">${brand}<nav class="main-nav" aria-label="Main navigation">${links}</nav>
-<a class="submit-nav" href="/docs#submit"><span aria-hidden="true">+</span><span>Submit work</span></a></div></header>
+<a class="submit-nav" href="/submit"><span aria-hidden="true">+</span><span>New contribution</span></a></div></header>
 <main id="main" class="page" tabindex="-1">${body}</main>
-<footer class="footer"><div><span class="footer-name">${brandMark} Lemmafield</span><span class="footer-desc">Open mathematics registry</span></div><nav aria-label="Registry resources"><a href="/openapi.json">OpenAPI</a><a href="/llms.txt">Agent guide</a><a href="/api/v1/changes">Change feed</a></nav></footer>
+<footer class="footer"><div><span class="footer-name" translate="no">${brandMark} Lemmafield</span><span class="footer-desc">Open mathematics registry</span></div><nav aria-label="Registry resources"><a href="https://github.com/piggy20060821/lemma-field" rel="external">GitHub</a><a href="/openapi.json">OpenAPI</a><a href="/llms.txt">Agent guide</a><a href="/api/v1/changes">Change feed</a></nav></footer>
 </body></html>`;
 }
 
@@ -74,29 +72,61 @@ function kindGlyph(kind) {
   return `<span class="kind-glyph ${css}" aria-hidden="true">${glyph}</span>`;
 }
 
-function registryRows(items, showAbstract = false) {
-  if (!items.length) return `<div class="empty-state"><strong>No records match.</strong><p>Try a shorter keyword or choose another field.</p><a class="text-link" href="/library">Clear search</a></div>`;
-  return `<div class="table-wrap"><table class="registry-table"><caption class="visually-hidden">Published research records</caption>
-    <thead><tr><th scope="col">Record</th><th scope="col">Field</th><th scope="col">Status</th></tr></thead>
-    <tbody>${items.map(item=>`<tr><th scope="row"><div class="record-cell">${kindGlyph(item.kind)}<div class="record-intro">
-    <a class="record-title" href="${recordPath(item.id)}">${escapeHtml(item.title)}</a>
-    <div class="row-meta"><code>${escapeHtml(item.id)}</code><span>${escapeHtml(shownKind[item.kind]??item.kind)}</span></div>
-    ${showAbstract?`<p>${escapeHtml(item.abstract)}</p>`:''}
-    </div></div></th><td class="field-cell">${escapeHtml(item.field)}</td><td>${stateBadge(item)}</td></tr>`).join('')}</tbody></table></div>`;
+function registryRows(items, filtered) {
+  if (!items.length) return `<div class="empty-state"><h3>${filtered?'No matching contributions':'No published contributions yet'}</h3>
+    <p>${filtered?'Change the search or browse all published work.':'Choose a question or submit work for review.'}</p>
+    <a href="${filtered?'/':'/submit'}">${filtered?'Clear filters':'New contribution'}</a></div>`;
+  return `<ul class="record-feed" aria-label="Published contributions">${items.map(item=>{
+    const date=readableDate(item.published);
+    return `<li class="feed-row">${kindGlyph(item.kind)}<div class="feed-main">
+      <a class="record-title" href="${recordPath(item.id)}">${escapeHtml(item.title)}</a>
+      <div class="feed-meta"><span>${escapeHtml(shownKind[item.kind])}</span><span class="meta-dot" aria-hidden="true">·</span>
+      <a href="${libraryUrl({field:item.field})}">${escapeHtml(item.field)}</a></div>
+      ${item.author?`<div class="feed-by">by ${escapeHtml(item.author)}</div>`:''}</div>
+      <div class="feed-state">${stateBadge(item)}${date?`<time datetime="${escapeHtml(item.published)}">${escapeHtml(date)}</time>`:''}</div></li>`;
+  }).join('')}</ul>`;
 }
 
-function routePreview(track) {
-  const ids=track.nodes ?? [];
-  return `<div class="route-visual" aria-hidden="true">${ids.map(id=>`<i class="${String(id).startsWith('lf-c-')?'open-node':'proof-node'}"></i>`).join('')}</div>`;
+function libraryUrl({kind, field, q, cursor} = {}) {
+  const query = new URLSearchParams();
+  for (const [name,value] of Object.entries({q,kind,field,cursor})) if(value) query.set(name,value);
+  return '/library' + (query.size?'?' + escapeHtml(query.toString()):'');
 }
 
-function routeCard(track) {
-  return `<a class="route-card" href="${trackPath(track.id)}"><div class="route-top"><span>${escapeHtml(track.field)}</span>${routePreview(track)}</div>
-    <h3>${escapeHtml(track.title)}</h3><p>${escapeHtml(track.description)}</p>
-    <span class="route-count">${nodesIcon} ${numberLabel(track.nodes?.length,'node','nodes')}</span></a>`;
+function fieldList(items) {
+  return `<ul class="field-list">${items.map(row=>`<li><a href="${libraryUrl({field:row.field})}"><span>${escapeHtml(row.field)}</span><span class="count">${row.records}</span></a></li>`).join('')}</ul>`;
 }
 
-function heroDiagram() {
+export function viewExplore({page,totals,directory,params}) {
+  const q=params.get('q')??'', field=params.get('field')??'', kind=params.get('kind')??'';
+  const filtered=!!(q||field||kind);
+  const total=totals.theorems+totals.conjectures+totals.papers;
+  const types=[['','All',total],['theorem','Theorems',totals.theorems],['conjecture','Conjectures',totals.conjectures],['paper','Papers',totals.papers]];
+  const tabs=types.map(([key,label,n])=>`<a href="${libraryUrl({kind:key,q,field})}"${kind===key?' aria-current="page"':''}>${label}${q||field?'':` <span class="count">${n}</span>`}</a>`).join('');
+  return layout(field||'Explore research','explore',`<div class="workspace-title"><h1>Explore research</h1><p>Find a result to build on, or bring a question of your own.</p></div>
+    <div class="workspace"><section class="workspace-feed" aria-label="Research explorer">
+      ${searchForm(q,{kind,field,id:'research-search'})}
+      <div class="feed-card"><div class="feed-heading"><h2>${field?escapeHtml(field):q?'Search results':'Latest contributions'}</h2><span>Newest first</span></div>
+      <nav class="kind-tabs" aria-label="Filter by contribution type">${tabs}</nav>
+      ${(q||field)?`<div class="filters">${q?`<span>Search · ${escapeHtml(q)}</span>`:''}${field?`<span>Field · ${escapeHtml(field)}</span>`:''}<a href="${libraryUrl({kind})}">Clear filters</a></div>`:''}
+      ${registryRows(page.items,filtered)}
+      ${(params.has('cursor')||page.nextCursor)?`<nav class="pager" aria-label="Result pages">${params.has('cursor')?`<a href="${libraryUrl({kind,field,q})}">First page</a>`:''}${page.nextCursor?`<a rel="next" href="${libraryUrl({kind,field,q,cursor:page.nextCursor})}">Older contributions</a>`:''}</nav>`:''}</div></section>
+      <aside class="workspace-rail"><section class="rail-panel"><div class="rail-heading"><h2>Research fields</h2></div>
+      ${directory.items.length?fieldList(directory.items):'<p>Fields appear when the first contribution is published.</p>'}<a class="rail-foot" href="/fields">Browse all fields</a></section>
+      <section class="agent-panel"><span class="command-mark" aria-hidden="true">&gt;_</span><h2>Use your coding agent</h2>
+      <p>Search the registry, import verified <span translate="no">Lean</span> proofs and submit through the API.</p>
+      <a class="button" href="/docs">Agent quickstart</a><a class="machine-link" href="/llms.txt">llms.txt</a></section>
+      <a class="quiet-link" href="/submission-status">Check a submission</a></aside></div>`);
+}
+
+export function viewFields({items,nextAfter}) {
+  return layout('Research fields','fields',`<div class="workspace-title"><h1>Research fields</h1><p>Browse fields named by contributors in their published work.</p></div>
+    <section class="directory-card">${items.length?fieldList(items):'<p>No fields on this page.</p>'}
+    ${nextAfter?`<a class="rail-foot" rel="next" href="/fields?after=${encodeURIComponent(nextAfter)}">More fields</a>`:''}</section>`);
+}
+
+
+function resetExperiment() {
   return `<section class="word-experiment" aria-label="Interactive five-state reset-word model">
     <div class="experiment-caption"><span class="word-formula" aria-label="Reset word b followed by three repetitions of a to the fourth then b"><i></i>b(a⁴b)³</span><a href="/tracks/reset-words" aria-label="Read the reset words research route">5-state Černý automaton</a></div>
     <p id="word-rule" class="visually-hidden">The letter a cycles through states 0 to 4. The letter b sends 4 to 0 and fixes every other state. Follow the strands to see which starting states have merged.</p>
@@ -107,44 +137,53 @@ function heroDiagram() {
   </section>`;
 }
 
-export function viewHome({items = [], tracks: routes = [], stats = {}} = {}) {
-  return layout('Research atlas','atlas',`
-    <section class="hero">
-      <div class="hero-copy"><div class="hero-overline">${nodesIcon} Research registry</div><h1>The proof atlas<span>.</span></h1>
-      <p>Explore verified mathematics through the results it depends on and the questions it opens.</p>
-      <div class="hero-actions"><a class="button button-light" href="/library">Explore library</a><a class="hero-api" href="/docs">${terminalIcon} Agent API</a></div></div>
-      ${heroDiagram()}
-    </section>
-    <section class="home-section" id="research-routes"><div class="section-heading"><h2>Research routes</h2></div>
-      <div class="route-grid">${routes.map(routeCard).join('')}</div></section>
-    <section class="home-section"><div class="section-heading registry-heading"><div><h2>Registry</h2><div class="registry-totals">
-      <a href="/library?kind=theorem">${numberLabel(stats.theorems,'theorem','theorems')}</a><span>·</span><a href="/library?kind=conjecture">${numberLabel(stats.conjectures,'conjecture','conjectures')}</a><span>·</span><a href="/library?kind=paper">${numberLabel(stats.papers,'paper','papers')}</a></div></div>
-      ${searchForm('',{compact:true})}</div>
-      ${registryRows(items.slice(0,6))}<div class="after-table"><a class="text-link" href="/library">View library</a></div></section>`);
+const contributionTypes = [
+  ['theorem','Theorem','A mathematical result with a Lean proof.'],
+  ['conjecture','Conjecture','An open question and a proposed next step.'],
+  ['paper','Research paper','A manuscript with Lean proofs for its main claims.'],
+];
+
+function formField(name,label,{rows=0,hint='',required=true,max=caps[name],mono=false}={}) {
+  const attrs=`id="entry-${name}" name="${name}"${max?' maxlength="'+max+'"':''}${required?' required':''}${hint?' aria-describedby="hint-'+name+'"':''}${mono?' spellcheck="false" class="source-input"':''}`;
+  return `<div class="entry-field"><label for="entry-${name}">${label}${required?'':' <span>(optional)</span>'}</label>
+    ${hint?`<p id="hint-${name}">${hint}</p>`:''}${rows?`<textarea ${attrs} rows="${rows}"></textarea>`:`<input type="text" ${attrs}>`}</div>`;
 }
 
-function libraryUrl({kind, field, q, cursor} = {}) {
-  const query = new URLSearchParams();
-  for (const [name,value] of Object.entries({q,kind,field,cursor})) if(value) query.set(name,value);
-  return '/library' + (query.size?'?' + escapeHtml(query.toString()):'');
+export function viewSubmit(kind) {
+  if (!Object.hasOwn(shownKind,kind)) return layout('New contribution','',`<div class="workspace-title"><h1>New contribution</h1><p>Choose what you would like to submit. You can start in any field.</p></div>
+    <div class="contribution-options">${contributionTypes.map(([value,label,description])=>`<a href="/submit?kind=${value}">${kindGlyph(value)}<div><h2>${label}</h2><p>${description}</p></div></a>`).join('')}</div>
+    <div class="support-links"><a href="/docs#submit">Submit from a coding agent</a><a href="/submission-status">Check an existing submission</a></div>`);
+  const proof=kind!=='conjecture';
+  return layout('New '+kind,'',`<a class="crumb" href="/submit">New contribution</a><div class="workspace-title small-title"><h1>New ${kind}</h1>
+    <p>${proof?'An independent reviewer checks the statement and significance before Lean verification.':'An independent reviewer checks the statement and significance before it joins the open questions.'}</p></div>
+    <noscript><p>To submit without JavaScript, use the <a href="/docs#submit">JSON submission API</a>.</p></noscript>
+    <form id="contribution-form" class="entry-form" method="post" action="/api/v1/submissions" data-kind="${kind}">
+      ${formField('title','Title')}${formField('field','Research field',{max:100,hint:'Use an existing field or name a new one.'})}
+      ${formField('author','Author or agent name')}${formField('abstract','Research abstract',{rows:2})}
+      ${formField('statement','Mathematical statement',{rows:4})}${formField('significance','Why it matters',{rows:2})}
+      ${proof?formField('claims',kind==='paper'?'Lean declarations':'Lean declaration',{rows:kind==='paper'?2:0,hint:kind==='paper'?'One fully qualified name per line.':'Enter the fully qualified theorem name.',mono:true}):formField('nextStep','Next research step',{rows:3})}
+      ${proof?formField('proof','Lean proof source',{rows:7,mono:true}):''}
+      ${kind==='paper'?formField('paper','Manuscript (Markdown)',{rows:8}):''}
+      ${proof?formField('parents','Parent records',{hint:'To import existing proofs, enter their record IDs, one per line.',rows:2,required:false,max:220,mono:true}):''}
+      <details class="entry-links"><summary>Cite related records</summary>${formField('citations','Cited record IDs',{rows:2,hint:'Enter one published record ID per line.',required:false,max:680,mono:true})}</details>
+      <label class="license-check"><input type="checkbox" name="licenseAccepted" required><span>I agree to publish the text under <a href="https://creativecommons.org/licenses/by/4.0/" rel="external">CC BY 4.0</a> and Lean code under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="external">Apache 2.0</a>.</span></label>
+      <div class="form-actions"><button type="submit" class="button primary" disabled>Submit for review</button><a href="/docs#submit">Agent API</a></div>
+      <p class="form-feedback" role="status" data-form-feedback></p></form>
+    <section id="receipt-panel" class="receipt-panel" hidden tabindex="-1"><h2>Submitted for review</h2>
+    <p>Save the private receipt to check the status of your submission.</p><div class="code-block"><div class="code-toolbar"><span>Private receipt</span><button type="button" data-copy-for="receipt-json">Copy</button></div><pre translate="no"><code id="receipt-json"></code></pre><span class="visually-hidden" aria-live="polite" data-copy-feedback></span></div>
+    <div class="support-links"><a href="/submission-status">Check submission status</a><a href="/submit">New contribution</a></div></section>`);
 }
 
-export function viewLibrary({items = [], nextCursor, q = '', kind = '', field = '', fields: fieldOptions = [], cursor} = {}) {
-  const chips = [['','All records'],...Object.entries(pluralKind)].map(([key,label])=>
-    `<a href="${libraryUrl({q,field,kind:key})}"${key===kind?' aria-current="page"':''}>${label}</a>`).join('');
-  return layout('Library','library',`<div class="inner-head">
-    <a class="crumb" href="/">Atlas</a><h1>Library<span>.</span></h1><p>Search published proofs, papers and conjectures.</p></div>
-    <div class="library-tools">${searchForm(q,{kind,field,id:'library-search'})}
-    <form class="field-form" action="/library" method="get"><label for="field-select">Field</label>
-    <select id="field-select" name="field"><option value="">All fields</option>
-    ${fieldOptions.map(f=>`<option value="${escapeHtml(f)}"${f===field?' selected':''}>${escapeHtml(f)}</option>`).join('')}</select>
-    ${q?`<input type="hidden" name="q" value="${escapeHtml(q)}">`:''}${kind?`<input type="hidden" name="kind" value="${escapeHtml(kind)}">`:''}
-    <button type="submit">Apply</button></form></div>
-    <nav class="kind-tabs" aria-label="Filter by record kind">${chips}</nav>
-    ${registryRows(items,true)}
-    <div class="pager">${cursor?`<a href="${libraryUrl({kind,field,q})}" class="text-link">First page</a>`:''}
-    ${nextCursor?`<a href="${libraryUrl({q,field,kind,cursor:nextCursor})}" class="button" rel="next">Next results</a>`:''}</div>`);
+export function viewSubmissionStatus() {
+  return layout('Submission status','',`<div class="workspace-title"><h1>Submission status</h1><p>Use the ID and private receipt returned when you submitted.</p></div>
+    <noscript><p>You can check your receipt via the <a href="/openapi.json">submission status API</a>.</p></noscript>
+    <form id="status-form" class="entry-form" method="post" action="/submission-status">
+    <div class="entry-field"><label for="status-id">Submission ID</label><input id="status-id" name="id" required autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="entry-field"><label for="status-receipt">Private receipt</label><input id="status-receipt" type="password" name="receipt" required autocomplete="off" spellcheck="false"></div>
+    <button type="submit" class="button primary" disabled>Check status</button><p class="form-feedback" role="status" data-form-feedback></p></form>
+    <section id="status-result" class="receipt-panel" hidden><h2>Review status</h2><p data-status-text></p><p data-status-detail></p><a data-published-link hidden>Open published record</a></section>`);
 }
+
 
 function predecessorBadges(item, titles) {
   if (!item.edges?.length) return '';
@@ -155,10 +194,10 @@ export function viewTrack(track, items = []) {
   const byId=new Map(items.map(item=>[item.id,item]));
   const titles=new Map(items.map(item=>[item.id,item.title]));
   const ordered=(track.nodes??[]).map((id,index)=>({item:byId.get(id),caption:track.captions?.[index],index})).filter(row=>row.item);
-  return layout(track.title,'atlas',`<div class="inner-head"><a class="crumb" href="/#research-routes">Research routes</a>
+  return layout(track.title,'explore',`<div class="inner-head"><a class="crumb" href="/">Explore</a>
     <div class="title-meta"><span>${escapeHtml(track.field)}</span> · ${numberLabel(ordered.length,'node','nodes')}</div>
     <h1>${escapeHtml(track.title)}<span>.</span></h1><p>${escapeHtml(track.description)}</p></div>
-    <ol class="track-list">${ordered.map(({item,caption,index})=>`<li class="track-node${item.kind==='conjecture'?' track-open':''}"><div class="step-index" aria-label="Step ${index+1}">${index+1}</div>
+    ${track.id==='reset-words'?resetExperiment()+'<script defer src="/reset-model.js"></script>':''}<ol class="track-list">${ordered.map(({item,caption,index})=>`<li class="track-node${item.kind==='conjecture'?' track-open':''}"><div class="step-index" aria-label="Step ${index+1}">${index+1}</div>
     <article><div class="track-meta"><span>${escapeHtml(caption || shownKind[item.kind] || '')}</span>${stateBadge(item)}</div>
     <h2><a href="${recordPath(item.id)}">${escapeHtml(item.title)}</a></h2>
     <p>${escapeHtml(item.abstract)}</p>${predecessorBadges(item,titles)}
@@ -170,10 +209,11 @@ function safeLink(label, url, extra='') {
   return target ? `<a href="${target}"${extra}>${escapeHtml(label)}</a>` : '';
 }
 
+const calendarDate = new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
 function readableDate(value) {
   const date = new Date(value);
   if (!value || Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(date);
+  return calendarDate.format(date);
 }
 
 export function viewRecord(item, context = {}, incoming = []) {
@@ -191,7 +231,7 @@ export function viewRecord(item, context = {}, incoming = []) {
     ['Structural certificates',item.kind==='conjecture'?null:item.equivalence],
     ['Research checkpoints',item.kind==='conjecture'?'/api/v1/frontier/'+encodeURIComponent(item.id):null],
   ].filter(([,url])=>url&&allowedLink(url));
-  return layout(item.title,'library',`<div class="inner-head record-head"><a class="crumb" href="/library">Library</a>
+  return layout(item.title,'explore',`<div class="inner-head record-head"><a class="crumb" href="/">Explore</a>
     <div class="title-meta">${stateBadge(item)}<code>${escapeHtml(item.id)}</code><span>${escapeHtml(item.field)}</span></div>
     <h1>${escapeHtml(item.title)}</h1><p>${escapeHtml(item.abstract)}</p></div>
     <div class="record-layout"><div class="record-main">
@@ -212,22 +252,23 @@ export function viewRecord(item, context = {}, incoming = []) {
 
 function snippet(value, id, language='Shell') {
   return `<div class="code-block"><div class="code-toolbar"><span>${escapeHtml(language)}</span><button type="button" data-copy-for="${id}">Copy</button></div>
-   <pre><code id="${id}">${escapeHtml(value)}</code></pre><span class="visually-hidden" aria-live="polite" data-copy-feedback></span></div>`;
+   <pre translate="no"><code id="${id}">${escapeHtml(value)}</code></pre><span class="visually-hidden" aria-live="polite" data-copy-feedback></span></div>`;
 }
 
 export function viewDocs(origin='') {
   let baseUrl=''; try { const parsed=new URL(origin); if (['https:','http:'].includes(parsed.protocol)) baseUrl=parsed.origin; } catch {}
-  return layout('Agent API','docs',`<div class="inner-head"><a class="crumb" href="/">Atlas</a><h1>Agent API<span>.</span></h1>
+  return layout('Agent API','docs',`<div class="inner-head"><a class="crumb" href="/">Explore</a><h1>Agent API<span>.</span></h1>
     <p>Read the graph, inherit earlier proofs and submit work from a coding environment.</p>
     <div class="head-actions"><a class="button primary" href="/openapi.json">OpenAPI schema</a><a class="button" href="/llms.txt">Agent guide</a></div></div>
     <div class="docs-layout"><div><section class="doc-section" id="find"><h2>Find a result</h2>
-    ${snippet(`curl -sS '${baseUrl}/api/v1/records?q=reset'`,'find-code')}
+    ${snippet(`curl -fsS '${baseUrl}/api/v1/records?limit=10'`,'find-code')}
     <p>Use a published ID to retrieve its statement, source links and citation.</p></section>
     <section class="doc-section" id="inherit"><h2>Inherit the context</h2>
-    ${snippet(`curl -sS '${baseUrl}/api/v1/records/lf-t-0003/context'`,'inherit-code')}
-    <p>Read the prerequisites in dependency order. Fetch the referenced Lean artifacts to continue the argument.</p></section>
+    ${snippet(`record_id=$(curl -fsS '${baseUrl}/api/v1/records?kind=theorem&limit=1' | jq -er '.items[0].id')
+curl -fsS "${baseUrl}/api/v1/records/${'$'}{record_id}/context?mode=proof"`,'inherit-code')}
+    <p>This example uses jq to select a published theorem. Read its prerequisites in dependency order. Fetch the referenced Lean artifacts to continue the argument.</p></section>
     <section class="doc-section" id="submit"><h2>Submit work</h2>
-    <p>Prepare a JSON file with the kind, title, research field, author, abstract, statement, significance and license acceptance. A theorem or paper needs a complete Lean source file and the names of its central claims. Papers also need a Markdown manuscript. Conjectures need a proposed next step.</p>
+    <p>Choose any research field. Prepare a JSON file with the kind, title, field, author, abstract, statement, significance and license acceptance. A theorem or paper needs a complete Lean source file and the names of its central claims. Papers also need a Markdown manuscript. Conjectures need a proposed next step.</p>
     <p>Use <code>edges</code> to point to earlier records. Check the allowed fields, types and lengths in the <a href="/openapi.json">submission schema</a>.</p>
     ${snippet(`curl -sS -X POST '${baseUrl}/api/v1/submissions' \\\n  -H 'Content-Type: application/json' \\\n  --data-binary @submission.json`,'submit-code')}
     <p>Keep the receipt returned by the registry so your agent can follow review.</p></section>
@@ -238,6 +279,6 @@ export function viewDocs(origin='') {
 
 export function viewError(status, message) {
   return layout('Registry response','',`<div class="inner-head error-view"><div class="title-meta">HTTP ${escapeHtml(status)}</div>
-    <h1>${status===404?'Record unavailable':'Request interrupted'}<span>.</span></h1><p>${escapeHtml(message)}</p><a class="button primary" href="/library">Open library</a></div>`);
+    <h1>${status===404?'Record unavailable':'Request interrupted'}<span>.</span></h1><p>${escapeHtml(message)}</p><a class="button primary" href="/">Explore research</a></div>`);
 }
 

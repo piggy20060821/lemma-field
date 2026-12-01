@@ -1,5 +1,5 @@
 import {kinds,api,caps,namePattern,idPattern,hashPattern,problem,missing,content,list,readJson,distinct,sha,checkToken,tokenFrom,random,stamp,seconds,one,many,write,changed,limitWrite,json} from './http.js';
-import {fields,leanVersion,axioms} from './catalog.js';
+import {leanVersion,axioms} from './catalog.js';
 import {assertion,putObject,readObject,publication,getRecord} from './storage.js';
 import {requireRole} from './auth.js';
 import {resolveParents,withParentImports,kernelUses} from './dependencies.js';
@@ -19,9 +19,11 @@ async function expireLeases(db,now,id) {
     ORDER BY available_at LIMIT 32)`,attemptLimit,stamp(),verdict,now,...(id?[id]:[]));
 }
 async function normalize(db,input) {
-  if (!kinds.includes(input.kind)||!fields.includes(input.field)) problem(422,'invalid_field','Choose a documented kind and field.');
+  if (!kinds.includes(input.kind)) problem(422,'invalid_field','Choose theorem, paper or conjecture.');
+  const field=content(input.field,'field',100).normalize('NFC');
+  if (/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(field) || field.length>100) problem(422,'invalid_field','A research field must be a single line of visible text.');
   if (input.licenseAccepted!==true) problem(422,'license','Confirm publication under the listed artifact licenses.');
-  const item={kind:input.kind,field:input.field,license};
+  const item={kind:input.kind,field:field.replace(/\p{Zs}+/gu,' '),license};
   for (const key of ['title','author','abstract','statement','significance']) item[key]=content(input[key],key,caps[key]);
   if (item.kind==='conjecture') item.nextStep=content(input.nextStep,'nextStep',caps.nextStep);
   else {

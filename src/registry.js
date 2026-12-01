@@ -1,8 +1,8 @@
 import {assets} from 'lemmafield:assets';
-import {tracks,fields} from './catalog.js';
-import {viewHome,viewLibrary,viewTrack,viewRecord,viewDocs,viewError} from './views.js';
+import {tracks} from './catalog.js';
+import {viewExplore,viewFields,viewSubmit,viewSubmissionStatus,viewTrack,viewRecord,viewDocs,viewError} from './views.js';
 import {api,dbOf,one,many,json,text,html,response,readJson,problem,missing,RequestError,hashPattern,boundedInt} from './http.js';
-import {initialize,listing,stats,getRecord,readObject,neighbors,context,equivalence} from './storage.js';
+import {initialize,listing,stats,fieldDirectory,getRecord,readObject,neighbors,context,equivalence} from './storage.js';
 import {submit,submissionStatus,reviewQueue,reviewSource,review,claimVerifierJob,finishVerification} from './submissions.js';
 import {frontier,taskDetail,leaseTask,checkpoint,rawCheckpoint} from './frontier.js';
 import {changes,stream,wakeStreams} from './sync.js';
@@ -23,9 +23,12 @@ async function route(request,env) {
   if (read) {
     if (p==='/site.css') return assetReply(request,assets.css,'text/css; charset=utf-8',assets.cssTag);
     if (p==='/site.js') return assetReply(request,assets.client,'application/javascript; charset=utf-8',assets.clientTag);
+    if (p==='/reset-model.js') return assetReply(request,assets.model,'application/javascript; charset=utf-8',assets.modelTag);
     if (p==='/openapi.json') return json(openapi(origin));
     if (p==='/llms.txt') return text(agentGuide(origin));
     if (p==='/docs') return html(viewDocs(origin));
+    if (p==='/submission-status') return html(viewSubmissionStatus());
+    if (p==='/submit') return html(viewSubmit(params.get('kind')??''));
     if (p==='/robots.txt') return text('User-agent: *\nAllow: /\nDisallow: /api/v1/ops/\nDisallow: /api/v1/submissions/\n');
     if (p==='/favicon.ico') return new Response(null,{status:204});
     if (p===api+'/tracks') return json({items:tracks});
@@ -33,12 +36,13 @@ async function route(request,env) {
   const db=dbOf(env);
   await initialize(db);
   if (read) {
-    if (p===api || p===api+'/') return json({name:'Lemmafield',version:1,openapi:'/openapi.json',guide:'/llms.txt',tracks:api+'/tracks',frontier:api+'/frontier',records:api+'/records',changes:api+'/changes'});
-    if (p==='/') {
-      const [page,totals]=await Promise.all([listing(db,new URLSearchParams('limit=6')),stats(db)]);
-      return html(viewHome({items:page.items,tracks,stats:totals}));
+    if (p===api || p===api+'/') return json({name:'Lemmafield',version:1,openapi:'/openapi.json',guide:'/llms.txt',fields:api+'/fields',tracks:api+'/tracks',frontier:api+'/frontier',records:api+'/records',changes:api+'/changes'});
+    if (p===api+'/fields') return json(await fieldDirectory(db,params));
+    if (p==='/fields') return html(viewFields(await fieldDirectory(db,params)));
+    if (p==='/' || p==='/library') {
+      const [page,totals,directory]=await Promise.all([listing(db,params),stats(db),fieldDirectory(db,new URLSearchParams('limit=8'))]);
+      return html(viewExplore({page,totals,directory,params}));
     }
-    if (p==='/library') return html(viewLibrary({...await listing(db,params),fields,q:params.get('q')??'',kind:params.get('kind')??'',field:params.get('field')??'',cursor:params.get('cursor')}));
     if (p===api+'/records' || p===api+'/declarations') {
       if (p.endsWith('/declarations') && !params.get('name')) problem(422,'name','Provide a full Lean declaration name.');
       return json(await listing(db,params));

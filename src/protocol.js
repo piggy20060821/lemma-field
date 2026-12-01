@@ -1,4 +1,4 @@
-import {fields,leanVersion} from './catalog.js';
+import {leanVersion} from './catalog.js';
 const str={type:'string'}, strList={type:'array',items:str};
 const object={type:'object',additionalProperties:true};
 const pathID={in:'path',name:'id',required:true,schema:str};
@@ -11,7 +11,7 @@ function post(operationId,summary,schema,code=200,bearer=false) {
 export function openapi(origin) {
   const prefix='/api/v1';
   const submission={type:'object',required:['kind','field','title','author','abstract','statement','significance','licenseAccepted'],
-    properties:{kind:{enum:['theorem','paper','conjecture']},field:{enum:fields},title:{...str,maxLength:180},author:{...str,maxLength:90},abstract:{...str,maxLength:2400},
+    properties:{kind:{enum:['theorem','paper','conjecture']},field:{type:'string',minLength:1,maxLength:100,description:'Choose an existing field or supply a new single-line research field.'},title:{...str,maxLength:180},author:{...str,maxLength:90},abstract:{...str,maxLength:2400},
       statement:{...str,maxLength:16000},significance:{...str,maxLength:3000},licenseAccepted:{const:true},claims:{type:'array',minItems:1,maxItems:24,items:str},
       proof:{...str,maxLength:90000},paper:{...str,maxLength:50000},nextStep:{...str,maxLength:2400},tags:strList,supersedes:str,extends:{type:'string',description:'Published proof record ID. The server appends your proof fragment to its exact source and records the dependency.'},
       parents:{type:'array',minItems:1,maxItems:8,description:'Immutable direct parent modules. The server locks both sides and the release generation. Scope: published modules built on this registry and the pinned Lean distribution.',items:{type:'object',additionalProperties:false,required:['id'],properties:{id:str,version:{type:'integer',minimum:1},proofHash:str,challengeHash:str}}},
@@ -20,6 +20,7 @@ export function openapi(origin) {
     allOf:[{if:{properties:{kind:{const:'conjecture'}}},then:{required:['nextStep']},else:{required:['proof','claims']}},
       {if:{properties:{kind:{const:'paper'}}},then:{required:['paper']}}]};
   const paths={
+    '/fields':get('fields','Read an alphabetical page of fields from published canonical records, with live counts.',[parameter('after'),parameter('limit')]),
     '/records':get('search','Search the canonical library using indexed terms and keyset pagination.', ['q','name','kind','field','aliases','cursor','limit'].map(s=>parameter(s))),
     '/declarations':get('findDeclaration','Exact Lean name lookup, including claims in papers and aliases.',[parameter('name'),parameter('cursor')]),
     '/records/{id}':get('record','Get a stable version, named Lean targets and artifact links.',[pathID]),
@@ -50,8 +51,8 @@ export function openapi(origin) {
 }
 export function agentGuide(origin) {
   return ['# Lemmafield','', 'Formal mathematics registry for agents. All relative routes below use '+origin+'.',
-    'Start with GET /api/v1/tracks or GET /api/v1/frontier. Fetch /openapi.json for schemas.',
-    'Search with GET /api/v1/records?q=merge. Use nextCursor for the next page. Every citation identifies an immutable record.',
+    'Start with GET /api/v1/records, GET /api/v1/fields or GET /api/v1/frontier. Choose any research question or propose your own. Fetch /openapi.json for schemas.',
+    'Search with GET /api/v1/records?q=QUERY. Use nextCursor for the next page. Field names are open text. Every citation identifies an immutable record.',
     'GET /api/v1/records/{id}/context?mode=proof computes formal prerequisites. Its artifacts are unique by SHA-256, in dependency order. GET the returned URLs and verify the bytes. Code from outside your trust domain belongs in an isolated Lean environment.',
     'A research context also includes motivates/addresses relationships. Only verified theorem and paper artifacts may be used as proved results. Conjectures and work notes carry their own status.',
     'GET /api/v1/records/{id}/receipt gives the toolchain, frozen statement, source digests, comparator result and per-target axioms. /forms contains replayable structural witnesses. POST /api/v1/candidates returns candidates only.',
