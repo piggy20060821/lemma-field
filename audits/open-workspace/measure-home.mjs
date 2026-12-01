@@ -10,6 +10,7 @@ import {cpus,tmpdir,release,totalmem} from 'node:os';
 import {resolve,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {openDatabase} from '../../tools/local-db.mjs';
+import worker from '../../dist/server/index.js';
 
 const [fixture,output]=process.argv.slice(2);
 if(!fixture || !output) throw Error('Usage: node measure-home.mjs SYNTHETIC_DATABASE OUTPUT_JSON');
@@ -26,11 +27,22 @@ try {
     report.openAndMigrateMs=Number((performance.now()-started).toFixed(3));
     assert(sql.prepare("SELECT 1 FROM catalog WHERE json_extract(summary,'$.origin')='benchmark-only' LIMIT 1").get(),'Supply a synthetic benchmark fixture');
     report.rows=sql.prepare('SELECT count(*) n FROM catalog').get().n;
-    // The original fixture bulk-loads catalog rows directly. Restore its two normal publication counters.
-    sql.exec('BEGIN; DELETE FROM counts; INSERT INTO counts SELECT kind,count(*) FROM catalog WHERE is_alias=0 GROUP BY kind; DELETE FROM research_fields; INSERT INTO research_fields SELECT field,count(*) FROM catalog WHERE is_alias=0 GROUP BY field; COMMIT; PRAGMA wal_checkpoint(TRUNCATE)');
-    report.canonicalRows=sql.prepare('SELECT sum(records) n FROM research_fields').get().n;
-    report.fields=sql.prepare('SELECT count(*) n FROM research_fields').get().n;
-    report.directoryPlan=sql.prepare('EXPLAIN QUERY PLAN SELECT field,records FROM research_fields WHERE field>? ORDER BY field LIMIT ?').all('',9).map(r=>r.detail);
+    // Restore only the preexisting record-kind totals skipped by the offline fixture loader.
+    sql.exec('BEGIN; DELETE FROM counts; INSERT INTO counts SELECT kind,count(*) FROM catalog WHERE is_alias=0 GROUP BY kind; COMMIT; PRAGMA wal_checkpoint(TRUNCATE)');
+    report.canonicalRows=sql.prepare('SELECT count(*) n FROM catalog WHERE is_alias=0').get().n;
+    let namesQuery;
+    const binding={batch:db.binding.batch,prepare(query){
+      if(query.includes('WITH RECURSIVE names(field)')) namesQuery=query;
+      return db.binding.prepare(query);
+    }};
+    const request=path=>worker.fetch(new Request('http://benchmark.invalid/api/v1/'+path),{DB:binding});
+    assert.equal((await request('records?limit=1')).status,200);
+    const cold=performance.now(), directory=await (await request('fields?limit=100')).json();
+    report.firstDirectoryMs=Number((performance.now()-cold).toFixed(3));
+    assert.equal(directory.nextAfter,null);
+    assert.equal(directory.items.reduce((sum,x)=>sum+x.records,0),report.canonicalRows);
+    report.fields=directory.items.length;
+    report.directoryPlan=sql.prepare('EXPLAIN QUERY PLAN '+namesQuery).all('',9).map(r=>r.detail);
   } finally { db.close(); }
   const reservation=createServer();reservation.listen(0,'127.0.0.1');await once(reservation,'listening');
   const port=reservation.address().port;await new Promise(ok=>reservation.close(ok));

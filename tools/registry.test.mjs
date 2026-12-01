@@ -52,6 +52,9 @@ test('any ordinary contributor can introduce a field, and only a published recor
   assert.match(await front(),/A question on rectifiable measures/);
   assert.deepEqual((await h.api('/records?field=Geometric%20measure%20theory')).items.map(x=>x.id),[receipt.id]);
   assert.deepEqual((await h.api('/fields?after=Geometric%20measure%20theory')).items,[{field:'Number theory',records:1}]);
+  const second=await h.api('/submissions','POST',{...hypothesis,field,title:'A second open question'},null,202);
+  await h.api('/ops/review/'+second.id,'POST',approve,h.reviewer);
+  assert.equal((await h.api('/fields')).items.find(row=>row.field==='Geometric measure theory').records,2);
   await h.api('/submissions','POST',{...hypothesis,field:'Two\nlines'},null,422);
   const schema=await h.serve(h.request('/openapi.json')).then(r=>r.json());
   assert.equal(schema.paths['/submissions'].post.requestBody.content['application/json'].schema.properties.field.type,'string');

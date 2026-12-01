@@ -50,7 +50,6 @@ export function publication(db,item,indexes=[]) {
     statements.push(storeForm(db,id,form));
   }
   statements.push(prepared(db,'INSERT INTO counts(kind,n) SELECT kind,1 FROM catalog WHERE id=? AND is_alias=0 ON CONFLICT(kind) DO UPDATE SET n=n+1',id));
-  statements.push(prepared(db,'INSERT INTO research_fields(field,records) SELECT field,1 FROM catalog WHERE id=? AND is_alias=0 ON CONFLICT(field) DO UPDATE SET records=records+1',id));
   if (kind==='conjecture') {
     statements.push(prepared(db,"INSERT INTO frontier(record_id,priority,state) VALUES(?,0,'open')",id));
   }
@@ -221,8 +220,29 @@ export async function fieldDirectory(db,params=new URLSearchParams()) {
   const limit=boundedInt(params,'limit',48,1,100);
   const after=params.get('after')??'';
   if(after.length>100) problem(422,'field','Invalid field cursor.');
-  const rows=await many(db,'SELECT field,records FROM research_fields WHERE field>? ORDER BY field LIMIT ?',after,limit+1);
+  // Seek once per distinct name in the published-only index, including fields from older releases.
+  const rows=await many(db,`WITH RECURSIVE names(field) AS (
+    SELECT (SELECT field FROM catalog WHERE is_alias=0 AND field>? ORDER BY field LIMIT 1)
+    UNION ALL SELECT (SELECT field FROM catalog WHERE is_alias=0 AND field>names.field ORDER BY field LIMIT 1)
+    FROM names WHERE field IS NOT NULL LIMIT ?
+  ) SELECT names.field,counts.records FROM names LEFT JOIN research_fields counts USING(field)
+    WHERE names.field IS NOT NULL ORDER BY names.field`,after,limit+1);
   const items=rows.slice(0,limit);
+  const missing=items.filter(row=>row.records==null).map(row=>row.field);
+  if(missing.length) {
+    // Populate only unseen counts. The trigger maintains cached values in the publication transaction.
+    const values=missing.map(()=>'(?)').join(',');
+    const markers=missing.map(()=>'?').join(',');
+    const result=await db.batch([
+      prepared(db,`WITH requested(field) AS (VALUES ${values})
+        INSERT OR IGNORE INTO research_fields(field,records)
+        SELECT r.field,(SELECT count(*) FROM catalog c WHERE c.is_alias=0 AND c.field=r.field)
+        FROM requested r WHERE NOT EXISTS(SELECT 1 FROM research_fields f WHERE f.field=r.field)`,...missing),
+      prepared(db,'SELECT field,records FROM research_fields WHERE field IN ('+markers+')',...missing)
+    ]);
+    const counts=new Map(result[1].results.map(row=>[row.field,row.records]));
+    for(const row of items) if(row.records==null) row.records=counts.get(row.field);
+  }
   return {items,nextAfter:rows.length>limit?items.at(-1).field:null};
 }
 export async function neighbors(db,id) {

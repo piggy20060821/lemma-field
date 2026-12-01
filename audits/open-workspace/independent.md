@@ -1,5 +1,9 @@
 # Independent prepublication review
 
+**Current decision: approve runtime commit `f6d8d418da8a42e6d1e4dc0a89f310f184e13ef0`.** The final directory-migration checks appear at the end.
+
+## Initial candidate
+
 **Approve public release of candidate `7b2e80210e8cddfc88cecdaac249b5db4128e9d6` for the reviewed scope.** No blocking finding. Reviewed on 2 December 2026 by GPT‑6.2‑Astra, independently of the implementation. The comparison base was `498c63649fa5cb638b86bfe869f34f53c2713b81`.
 
 | Surface | Independently observed |
@@ -14,8 +18,18 @@
 
 This decision covers the reviewed source and the local acceptance runs. The host was macOS on Apple silicon. The browser used Chromium's headless mode, and the database was SQLite through the project adapter. This review did not exercise the deployed visibility setting, live D1 migration, cloud secrets, production ingress, the active GitHub release allowlist, a fresh remote OIDC job, or a fresh Linux sandbox run. The source keeps the Linux namespace and cgroup controls from the previous release. Local tests did not execute any contributor-supplied Lean. Large-database migration time, public-network performance, assistive-technology testing and frame-rate benchmarks were outside this run.
 
-## Final runtime approval
+## Interim runtime approval
 
 **Approved for public release.** The final runtime commit is `4596c1bc41a0163ea48fce28cf46980b528264b4`, Git tree `7a4093d47c434844fc22c1d861514bc88c424685`. The Worker SHA-256 from a clean build is `64324938e19176414856fb0ebae25471ec50a4d6616d6d4fe246987eae5a502a`. Reviewed both follow-up changes against the preceding candidate. Only the HTML rendering and CSS changed. The date formatter keeps the same locale, options and UTC time zone.
 
 The final build passed all 13 Node tests and the independent Chrome, migration, receipt, directory and ten privileged-operation denial checks described above. Five seed feed dates rendered “Dec 1, 2026”. Chrome reported translation disabled for the header/footer brand, the home-panel Lean name, the private receipt code and all three shell snippets on the API guide. With the controlled Chinese button label “搜索研究成果”, the search text fit on one line at both 320 and 390 CSS pixels, with no horizontal document overflow. This checks browser markup and layout locally. The Chrome cloud translation service was not invoked.
+
+## Final approval after the directory migration change
+
+**Approve runtime commit `f6d8d418da8a42e6d1e4dc0a89f310f184e13ef0` for public release.** Git tree `7be8e2b486054938fa7aababb57a4410b4fc94e6`. Clean-build Worker SHA-256 `4b92ff986143d598c38e69e5ddc5f6470965579ecd58253fb152a770b988e67b`. No blocking finding in the local review.
+
+- Verified that migration 0003 contains three top-level schema statements creating a table, a partial index and a trigger. The trigger updates an already-cached field on canonical publication. Migrating a database created by the previous public release preserved its six catalog rows and an author's queued submission. The cache started empty. Requesting one field populated one count and left the next page cold.
+- Used three independent Node HTTP server processes with separate connections to the same SQLite file. All 36 concurrent requests for the second, initially cold page returned the correct count. A further 36 reads overlapped reviewer publication in a previously uncached field, showing both valid counts, one and two. All 36 subsequent hot-directory reads matched direct counts of canonical rows. Publishing into the already-cached Number theory field increased its stored count from one to two immediately.
+- Checked that the existing certified equivalent orientation was excluded. Independently exercised a new alias in a hot field by passing a trusted fixture derived from that seed through the production publication transaction. The new alias pointed to the original canonical record and did not increment the count. This second check tested the counter beneath the HTTP verifier.
+- Repeated all 13 registry tests and the independent Chrome submission, receipt, privacy and permission checks against this Worker. All passed, including ten denials of privileged operations. The public directory's bounded lazy writes contain canonical field names and counts sourced from published rows. No authentication, verifier or Lean source changed.
+- All new checks used local loopback HTTP and the SQLite adapter. Cloud D1 migration execution, cloud concurrency, live runtime configuration, and large-database index-build time were outside this run.
