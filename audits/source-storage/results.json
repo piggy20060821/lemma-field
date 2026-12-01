@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "startedUtc": "2026-12-01T15:45:40.303Z",
+  "finishedUtc": "2026-12-01T15:45:41.195Z",
+  "projectCommit": "d05adbe9bcac664dd72deda4dcc2d469120c4cda",
+  "implementationSha256": {
+    "src/storage.js": "9af8375200144568e09e05361eaca85979fa9cae0bc5cf0b766009c842add2f2",
+    "tools/local-db.mjs": "8573aaa40d12665ceb7d917bbafaf24a55ae5dc7f76082c7518e664f332cf630",
+    "drizzle/0000_registry.sql": "3b7124e719958b27bf0c93f3e9c8c7f92a8fa5455809aed61cc1991f720fa684"
+  },
+  "manifestSha256": "44721610e5af832d837741a693f774e230e0745fa6ed6c34bbef2b05347d72a6",
+  "mathlibCommit": "c44e0c8ee63ca166450922a373c7409c5d26b00b",
+  "archiveSha256": "9fce64f31ba5612df46871eee8b4581c81c120604deb08cc35fa9f0fb543a425",
+  "host": {
+    "platform": "darwin",
+    "release": "25.5.0",
+    "cpu": "Apple M3",
+    "arch": "arm64",
+    "node": "v22.16.0",
+    "ramGiB": 24,
+    "sqlite": "3.49.1"
+  },
+  "counts": {
+    "completeModulePaths": 1024,
+    "tracedCompleteDeclarations": 1024,
+    "distinctModuleSha256": 1024,
+    "distinctProofSha256": 1024,
+    "objectRowsAfterWriteAndReinsert": 2048,
+    "publishedCatalogRows": 0
+  },
+  "sizes": {
+    "moduleSourceBytes": 21870270,
+    "declarationSourceBytes": 422453,
+    "uniqueStoredSourceBytes": 22292723,
+    "emptySchemaBytes": 204800,
+    "checkpointedDatabaseBytes": 24805376,
+    "databaseGrowthBytes": 24600576
+  },
+  "firstWrite": {
+    "all": {
+      "n": 2048,
+      "p50Ms": 0.0713,
+      "p95Ms": 0.144,
+      "p99Ms": 0.2107,
+      "maxMs": 5.268
+    },
+    "module": {
+      "n": 1024,
+      "p50Ms": 0.0943,
+      "p95Ms": 0.1664,
+      "p99Ms": 0.2595,
+      "maxMs": 5.268
+    },
+    "proof": {
+      "n": 1024,
+      "p50Ms": 0.0545,
+      "p95Ms": 0.0888,
+      "p99Ms": 0.1172,
+      "maxMs": 4.8661
+    },
+    "wallMs": 323.2137,
+    "endToEndObjectsPerSecond": 6336.3657,
+    "endToEndMiBPerSecond": 65.7769
+  },
+  "replayWrite": {
+    "all": {
+      "n": 2048,
+      "p50Ms": 0.0285,
+      "p95Ms": 0.06,
+      "p99Ms": 0.0764,
+      "maxMs": 0.116
+    },
+    "module": {
+      "n": 1024,
+      "p50Ms": 0.0365,
+      "p95Ms": 0.0672,
+      "p99Ms": 0.0795,
+      "maxMs": 0.116
+    },
+    "proof": {
+      "n": 1024,
+      "p50Ms": 0.0234,
+      "p95Ms": 0.037,
+      "p99Ms": 0.0494,
+      "maxMs": 0.1015
+    },
+    "wallMs": 155.6188,
+    "endToEndObjectsPerSecond": 13160.3643,
+    "endToEndMiBPerSecond": 136.6159
+  },
+  "readAfterReopen": {
+    "all": {
+      "n": 2048,
+      "p50Ms": 0.037,
+      "p95Ms": 0.1376,
+      "p99Ms": 0.2155,
+      "maxMs": 0.5429
+    },
+    "module": {
+      "n": 1024,
+      "p50Ms": 0.0711,
+      "p95Ms": 0.1646,
+      "p99Ms": 0.2689,
+      "maxMs": 0.375
+    },
+    "proof": {
+      "n": 1024,
+      "p50Ms": 0.0263,
+      "p95Ms": 0.0405,
+      "p99Ms": 0.0493,
+      "maxMs": 0.5429
+    },
+    "wallMs": 146.1047,
+    "endToEndObjectsPerSecond": 14017.3443,
+    "endToEndMiBPerSecond": 145.5121
+  },
+  "warmRead": {
+    "all": {
+      "n": 2048,
+      "p50Ms": 0.0365,
+      "p95Ms": 0.1384,
+      "p99Ms": 0.2155,
+      "maxMs": 0.9802
+    },
+    "module": {
+      "n": 1024,
+      "p50Ms": 0.0691,
+      "p95Ms": 0.1614,
+      "p99Ms": 0.2778,
+      "maxMs": 0.9802
+    },
+    "proof": {
+      "n": 1024,
+      "p50Ms": 0.0257,
+      "p95Ms": 0.0395,
+      "p99Ms": 0.0516,
+      "maxMs": 0.122
+    },
+    "wallMs": 145.053,
+    "endToEndObjectsPerSecond": 14118.9772,
+    "endToEndMiBPerSecond": 146.5671
+  },
+  "processRssBeforeDbMiB": 47.5,
+  "processHighWaterRssMiB": 84.4844
+}

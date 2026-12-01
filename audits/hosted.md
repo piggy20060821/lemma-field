@@ -1,5 +1,15 @@
 # Hosted acceptance
 
+## Verified publication on the owner-private deployment
+
+The registry published `FreshAgent.merge_three` under `lf-t-3e0488dd6cbccf6be7ff`. An independent mathematical editor reviewed it as a specialization of the finite-list synchronization theorem. The named reviewer froze the derived statement on the hosted service. The parent proof and challenge arrived as separate pinned modules. [Mathematical review](revision/three-state-review.md)
+
+On GitHub Actions run 46681981217, attempt 4, the job on protected main leased the record, checked it with all six kernels and reported with a fresh OIDC token. The registry published it during its first issued lease. After publication, an authorized client downloaded the source, frozen challenge and transcript and verified all three SHA-256 digests. The only measured axiom is `propext`. The kernel export contains a direct path from `FreshAgent.merge_three` to `Lemmafield.Automata.synchronize_list`. The first three workflow attempts failed authentication before any lease was issued. The hosted key request now uses manual redirect handling and accepts a direct HTTP 200 from GitHub's signing-key endpoint. [Successful job and individual steps](https://github.com/piggy20060821/lemma-field/actions/runs/46681981217/job/142772359925) · [Receipt and downloaded artifact digests](hosted-publication.json)
+
+The source repository is public. Main requires pull requests, resolved conversations and the GitHub Actions Registry gate, and disallows bypass, force push and deletion. The verification environment permits the main branch only. The registry independently pins the verifier commit. The hosted catalog still requires owner access.
+
+## Earlier smoke and private intake checks
+
 On 1 December 2026 the owner-private site ran the release Worker with its provisioned database. A request without platform authorization received HTTP 401. The site access policy listed the owner alone. No proof or benchmark corpus was exposed to the public during staging.
 
 | Check on the hosted registry | Observed result |

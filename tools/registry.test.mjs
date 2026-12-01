@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {randomBytes,createHash} from 'node:crypto';
+import {randomBytes,createHash,generateKeyPairSync,sign} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {openDatabase} from './local-db.mjs';
 import {openMirror,syncPage} from './mirror.mjs';
 import service from '../dist/server/index.js';
-import {trustedRelease} from '../src/auth.js';
+import {trustedRelease,requireRole} from '../src/auth.js';
 
 const origin='https://registry.test';
 const file=name=>readFileSync(new URL(name,import.meta.url),'utf8');
@@ -214,5 +214,26 @@ test('cold concurrent delivery consumes one slot per unique submission',async t=
   assert.equal(h.sqlite.prepare('SELECT pending FROM inbox_size').get().pending,24);
   assert.deepEqual(h.sqlite.prepare("SELECT count FROM limits WHERE bucket LIKE 'submission:%'").all().map(r=>r.count),[24,24]);
   await h.api('/submissions','POST',{...contribution,title:'Over the daily limit'},null,429);
+});
+test('the OIDC key request accepts only a 200 response from the fixed issuer, including on workerd',async t=>{
+  const pair=generateKeyPairSync('rsa',{modulusLength:2048}),jwk=pair.publicKey.export({format:'jwk'});
+  const issuer='https://token.actions.githubusercontent.com',repo='test-owner/Test',release='a'.repeat(40);
+  const env={GITHUB_REPOSITORY:repo,GITHUB_OWNER_ID:'101',GITHUB_REPOSITORY_ID:'202',PUBLIC_ORIGIN:origin,GITHUB_VERIFIER_SHAS:release};
+  const now=Math.floor(Date.now()/1000);
+  const claims={iss:issuer,aud:origin,iat:now,nbf:now,exp:now+120,ref:'refs/heads/main',ref_protected:'true',sha:release,workflow_sha:release,environment:'verification',
+    event_name:'workflow_dispatch',repository:repo,repository_id:'202',repository_owner_id:'101',runner_environment:'github-hosted',run_id:'901',run_attempt:'1',workflow_ref:repo+'/.github/workflows/verify.yml@refs/heads/main'};
+  const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
+  const unsigned=enc({alg:'RS256',kid:'fixture'})+'.'+enc(claims);
+  const token=unsigned+'.'+sign('sha256',Buffer.from(unsigned),pair.privateKey).toString('base64url');
+  const req=new Request(origin,{headers:{authorization:'Bearer '+token}});
+  let redirect=true;
+  const provider=t.mock.method(globalThis,'fetch',async (url,options)=>{
+    assert.equal(url,issuer+'/.well-known/jwks');assert.equal(options.redirect,'manual');
+    return redirect?new Response(null,{status:302,headers:{Location:'https://elsewhere.invalid/'}}):Response.json({keys:[{...jwk,kid:'fixture',use:'sig'}]});
+  });
+  await assert.rejects(requireRole(req,env,'VERIFIER'),e=>e.status===401);
+  redirect=false;
+  assert.deepEqual(await requireRole(req,env,'VERIFIER'),{workflowSha:release,runId:'901',runAttempt:'1'});
+  assert.equal(provider.mock.callCount(),2);
 });
 

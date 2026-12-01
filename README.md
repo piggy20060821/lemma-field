@@ -62,6 +62,7 @@ node tools/mirror.mjs "$origin" /tmp/lemmafield-mirror.sqlite --watch
 ## Evidence and operating scope
 
 - [Independent retry, identity, semantic and concurrency acceptance](audits/revision/revised-report.md) and [independent one-million-record replication](audits/revision/baseline-report.md).
+- [Real proof source storage benchmark](audits/source-storage/README.md) includes 1,024 complete mathlib4 modules and one complete proposition and proof from each module. The study reports source retrieval separately from certification and catalog search.
 - Run `node tools/parent-graph-e2e.mjs --compile` to publish three independently verified fixture modules over loopback HTTP, import the verified child into an empty Lake workspace and check a further proof. [Linux receipts](verifier/fixtures/parent-graph.json).
 - Default research handoffs contain a fixed activity type, sequence and published record references. Contributors’ free text requires an explicit raw download. Existing local mirrors migrate their historical checkpoints on open.
 
