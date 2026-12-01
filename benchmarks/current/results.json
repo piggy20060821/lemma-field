@@ -1,0 +1,1336 @@
+{
+  "format": "lemmafield-benchmark/1",
+  "startedAt": "2026-12-01T15:56:16.127Z",
+  "finishedAt": "2026-12-01T15:57:33.623Z",
+  "environment": {
+    "system": "macOS 26.5 (Darwin 25.5.0)",
+    "arch": "arm64",
+    "cpu": "Apple M3",
+    "logicalCores": 8,
+    "memoryGiB": 24,
+    "node": "v22.16.0"
+  },
+  "runtimeSha256": {
+    "package.json": "8c7042db144239c1af85f6f1667324513665e6d5fa4aaaf072ec37d058039918",
+    "drizzle/0000_registry.sql": "3b7124e719958b27bf0c93f3e9c8c7f92a8fa5455809aed61cc1991f720fa684",
+    "drizzle/0001_versions_and_delivery.sql": "b2976a3425e586988cf7dea7d230cec4483a3a9d89cb26918aed5beb9d97f5c1",
+    "drizzle/0002_verification.sql": "330f1bc7ec6818bd4c2124f22f04566c57bfc31b6a57e4e4e4b002f423d3fce9",
+    "dist/server/index.js": "3574025a939ddbb0a975f2cf7f96927f5b9a6dc65decf7d8e9a0e7b6fee97bba",
+    "tools/server.mjs": "d80d51a96f8624d7b63049b5e751e41f7ebdfb2b8c073206280f88e96ac4cf92",
+    "tools/local-db.mjs": "8573aaa40d12665ceb7d917bbafaf24a55ae5dc7f76082c7518e664f332cf630"
+  },
+  "samplesPerWorkload": 512,
+  "warmupsPerWorkload": 48,
+  "runs": [
+    {
+      "tier": "reference",
+      "added": 0,
+      "source": null,
+      "rows": {
+        "catalog": 6,
+        "edges": 5,
+        "forms": 10,
+        "declarations": 5,
+        "events": 6
+      },
+      "dbMiB": 0.29,
+      "fixtureLoadSeconds": 0,
+      "highWaterRssMiB": 122.09,
+      "endingRssMiB": 122.09,
+      "sqliteVersion": "3.49.1",
+      "pragmas": {
+        "cacheSize": -2000,
+        "pageSize": 4096,
+        "journalMode": "wal"
+      },
+      "timings": {
+        "record_by_id": {
+          "p50": 0.0557,
+          "p95": 0.0927,
+          "p99": 0.1692,
+          "max": 0.2733,
+          "n": 512,
+          "serialOpsPerSecond": 16239.3
+        },
+        "exact_declaration": {
+          "p50": 0.0417,
+          "p95": 0.0632,
+          "p99": 0.1648,
+          "max": 0.2538,
+          "n": 512,
+          "serialOpsPerSecond": 20940.6
+        },
+        "common_fts": {
+          "p50": 0.0623,
+          "p95": 0.1048,
+          "p99": 0.1704,
+          "max": 0.3181,
+          "n": 512,
+          "serialOpsPerSecond": 14338.3
+        },
+        "rare_fts": {
+          "p50": 0.0417,
+          "p95": 0.0517,
+          "p99": 0.1326,
+          "max": 0.1647,
+          "n": 512,
+          "serialOpsPerSecond": 21889
+        },
+        "fts_miss": {
+          "p50": 0.0362,
+          "p95": 0.0452,
+          "p99": 0.1375,
+          "max": 0.1981,
+          "n": 512,
+          "serialOpsPerSecond": 24504.9
+        },
+        "deep_keyset_page": {
+          "p50": 0.0442,
+          "p95": 0.077,
+          "p99": 0.2094,
+          "max": 0.54,
+          "n": 512,
+          "serialOpsPerSecond": 19159.9
+        },
+        "incremental_changes": {
+          "p50": 0.0392,
+          "p95": 0.0517,
+          "p99": 0.1951,
+          "max": 0.3052,
+          "n": 512,
+          "serialOpsPerSecond": 22505.4
+        },
+        "exact_structural_bucket": {
+          "p50": 0.0407,
+          "p95": 0.055,
+          "p99": 0.1008,
+          "max": 0.4389,
+          "n": 512,
+          "serialOpsPerSecond": 22120.2
+        },
+        "dependency_closure_3": {
+          "p50": 0.1011,
+          "p95": 0.1387,
+          "p99": 0.3431,
+          "max": 0.5764,
+          "n": 512,
+          "serialOpsPerSecond": 9009.9
+        }
+      },
+      "mixedWorker": {
+        "concurrency": 8,
+        "n": 1024,
+        "wallMs": 55.78,
+        "requestsPerSecond": 18356.9,
+        "p50": 0.4158,
+        "p95": 0.6207,
+        "p99": 0.7012,
+        "max": 0.784
+      },
+      "mixedHttp": {
+        "concurrency": 8,
+        "n": 1024,
+        "wallMs": 214.29,
+        "requestsPerSecond": 4778.5,
+        "p50": 1.4846,
+        "p95": 3.3323,
+        "p99": 3.9905,
+        "max": 6.6662,
+        "serverPeakRssMiB": 81.7
+      },
+      "queryPlans": {
+        "record_by_id": [
+          {
+            "sql": "SELECT canonical_id,summary,details FROM catalog WHERE id=?",
+            "steps": [
+              "SEARCH catalog USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          }
+        ],
+        "exact_declaration": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM declarations d CROSS JOIN catalog c ON c.id=d.record_id WHERE c.seq < ? AND d.name=? ORDER BY c.seq DESC LIMIT ?",
+            "steps": [
+              "SEARCH d USING PRIMARY KEY (name=?)",
+              "SEARCH c USING INDEX sqlite_autoindex_catalog_1 (id=? AND rowid<?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          }
+        ],
+        "common_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "rare_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "fts_miss": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "deep_keyset_page": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM catalog c WHERE c.seq < ? AND c.is_alias=0 ORDER BY c.seq DESC LIMIT ?",
+            "steps": [
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid<?)"
+            ]
+          }
+        ],
+        "incremental_changes": [
+          {
+            "sql": "SELECT seq,event,record_id,at,body FROM events WHERE seq>? ORDER BY seq LIMIT ?",
+            "steps": [
+              "SEARCH events USING INTEGER PRIMARY KEY (rowid>?)"
+            ]
+          }
+        ],
+        "exact_structural_bucket": [
+          {
+            "sql": "SELECT record_id,declaration,canonical FROM certified_forms WHERE version=? AND hash=? ORDER BY record_id LIMIT 101",
+            "steps": [
+              "MERGE (UNION ALL)",
+              "LEFT",
+              "SEARCH forms USING INDEX forms_bucket (version=? AND hash=?)",
+              "RIGHT",
+              "SEARCH versioned_forms USING INDEX versioned_forms_bucket (version=? AND hash=?)"
+            ]
+          }
+        ],
+        "dependency_closure_3": [
+          {
+            "sql": "SELECT canonical_id,summary,details FROM catalog WHERE id=?",
+            "steps": [
+              "SEARCH catalog USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT c.id,c.canonical_id,c.summary,json_extract(c.details,'$.proofHash') AS digest,json_extract(c.details,'$.extends') AS extends_id FROM walk JOIN catalog c USING(id)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN c",
+              "BLOOM FILTER ON walk (id=?)",
+              "SEARCH walk USING AUTOMATIC COVERING INDEX (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT e.source,e.target,e.type FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN e USING COVERING INDEX edges_inbound",
+              "BLOOM FILTER ON walk (id=?)",
+              "SEARCH walk USING AUTOMATIC COVERING INDEX (id=?)"
+            ]
+          }
+        ]
+      },
+      "freshPlans": {
+        "common_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "fts_miss": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ]
+      },
+      "nameChecks": null
+    },
+    {
+      "tier": "lean",
+      "added": 51183,
+      "source": {
+        "count": 51183,
+        "init": 27320,
+        "std": 23863,
+        "sortedSourceSha256": "cc0c60e3592a62317dd298eb2ceede6b7805643a7a6e2a2a1c44949f9d454ffb"
+      },
+      "rows": {
+        "catalog": 51189,
+        "edges": 5,
+        "forms": 10,
+        "declarations": 51188,
+        "events": 51189
+      },
+      "dbMiB": 114.65,
+      "fixtureLoadSeconds": 1.76,
+      "highWaterRssMiB": 267.81,
+      "endingRssMiB": 267.83,
+      "sqliteVersion": "3.49.1",
+      "pragmas": {
+        "cacheSize": -2000,
+        "pageSize": 4096,
+        "journalMode": "wal"
+      },
+      "timings": {
+        "record_by_id": {
+          "p50": 0.0417,
+          "p95": 0.0541,
+          "p99": 0.0895,
+          "max": 0.8503,
+          "n": 512,
+          "serialOpsPerSecond": 21980.7
+        },
+        "exact_declaration": {
+          "p50": 0.0484,
+          "p95": 0.0603,
+          "p99": 0.1078,
+          "max": 0.5832,
+          "n": 512,
+          "serialOpsPerSecond": 18663.6
+        },
+        "common_fts": {
+          "p50": 0.1452,
+          "p95": 0.1688,
+          "p99": 0.2255,
+          "max": 0.4625,
+          "n": 512,
+          "serialOpsPerSecond": 6559.2
+        },
+        "rare_fts": {
+          "p50": 0.0499,
+          "p95": 0.0562,
+          "p99": 0.07,
+          "max": 0.435,
+          "n": 512,
+          "serialOpsPerSecond": 18846.8
+        },
+        "fts_miss": {
+          "p50": 0.048,
+          "p95": 0.0561,
+          "p99": 0.0954,
+          "max": 0.5472,
+          "n": 512,
+          "serialOpsPerSecond": 18831.8
+        },
+        "deep_keyset_page": {
+          "p50": 0.1492,
+          "p95": 0.175,
+          "p99": 0.4254,
+          "max": 0.5545,
+          "n": 512,
+          "serialOpsPerSecond": 6524
+        },
+        "incremental_changes": {
+          "p50": 0.0574,
+          "p95": 0.0683,
+          "p99": 0.1087,
+          "max": 0.4869,
+          "n": 512,
+          "serialOpsPerSecond": 16210.3
+        }
+      },
+      "mixedWorker": {
+        "concurrency": 8,
+        "n": 1024,
+        "wallMs": 78.9,
+        "requestsPerSecond": 12979.1,
+        "p50": 0.593,
+        "p95": 0.7799,
+        "p99": 1.0405,
+        "max": 1.1478
+      },
+      "mixedHttp": {
+        "concurrency": 8,
+        "n": 1024,
+        "wallMs": 206.67,
+        "requestsPerSecond": 4954.8,
+        "p50": 1.383,
+        "p95": 3.2732,
+        "p99": 4.494,
+        "max": 7.1837,
+        "serverPeakRssMiB": 82.75
+      },
+      "queryPlans": {
+        "record_by_id": [
+          {
+            "sql": "SELECT canonical_id,summary,details FROM catalog WHERE id=?",
+            "steps": [
+              "SEARCH catalog USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          }
+        ],
+        "exact_declaration": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM declarations d CROSS JOIN catalog c ON c.id=d.record_id WHERE c.seq < ? AND d.name=? ORDER BY c.seq DESC LIMIT ?",
+            "steps": [
+              "SEARCH d USING PRIMARY KEY (name=?)",
+              "SEARCH c USING INDEX sqlite_autoindex_catalog_1 (id=? AND rowid<?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          }
+        ],
+        "common_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "rare_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "fts_miss": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "deep_keyset_page": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM catalog c WHERE c.seq < ? AND c.is_alias=0 ORDER BY c.seq DESC LIMIT ?",
+            "steps": [
+              "SEARCH c USING INDEX catalog_newest (is_alias=? AND seq<?)"
+            ]
+          }
+        ],
+        "incremental_changes": [
+          {
+            "sql": "SELECT seq,event,record_id,at,body FROM events WHERE seq>? ORDER BY seq LIMIT ?",
+            "steps": [
+              "SEARCH events USING INTEGER PRIMARY KEY (rowid>?)"
+            ]
+          }
+        ]
+      },
+      "freshPlans": {
+        "common_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "fts_miss": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ]
+      },
+      "nameChecks": {
+        "exact": 51183,
+        "qualifiedFirst": 50438,
+        "seconds": 3.77
+      }
+    },
+    {
+      "tier": "synthetic",
+      "added": 9994,
+      "source": null,
+      "rows": {
+        "catalog": 10000,
+        "edges": 11949,
+        "forms": 10004,
+        "declarations": 9999,
+        "events": 10000
+      },
+      "dbMiB": 20.2,
+      "fixtureLoadSeconds": 0.22,
+      "highWaterRssMiB": 173.94,
+      "endingRssMiB": 172.47,
+      "sqliteVersion": "3.49.1",
+      "pragmas": {
+        "cacheSize": -2000,
+        "pageSize": 4096,
+        "journalMode": "wal"
+      },
+      "timings": {
+        "record_by_id": {
+          "p50": 0.0343,
+          "p95": 0.0435,
+          "p99": 0.1227,
+          "max": 0.1612,
+          "n": 512,
+          "serialOpsPerSecond": 26891.2
+        },
+        "exact_declaration": {
+          "p50": 0.0439,
+          "p95": 0.0578,
+          "p99": 0.1443,
+          "max": 0.1736,
+          "n": 512,
+          "serialOpsPerSecond": 20183.4
+        },
+        "common_fts": {
+          "p50": 0.1754,
+          "p95": 0.2108,
+          "p99": 0.3126,
+          "max": 0.4624,
+          "n": 512,
+          "serialOpsPerSecond": 5457
+        },
+        "rare_fts": {
+          "p50": 0.054,
+          "p95": 0.0648,
+          "p99": 0.1176,
+          "max": 0.2676,
+          "n": 512,
+          "serialOpsPerSecond": 16911.3
+        },
+        "fts_miss": {
+          "p50": 0.0515,
+          "p95": 0.0577,
+          "p99": 0.0643,
+          "max": 0.2508,
+          "n": 512,
+          "serialOpsPerSecond": 18079
+        },
+        "deep_keyset_page": {
+          "p50": 0.0847,
+          "p95": 0.1135,
+          "p99": 0.2221,
+          "max": 0.2537,
+          "n": 512,
+          "serialOpsPerSecond": 10972.2
+        },
+        "incremental_changes": {
+          "p50": 0.0556,
+          "p95": 0.0721,
+          "p99": 0.2082,
+          "max": 0.3182,
+          "n": 512,
+          "serialOpsPerSecond": 15959.1
+        },
+        "exact_structural_bucket": {
+          "p50": 0.0358,
+          "p95": 0.0434,
+          "p99": 0.0776,
+          "max": 0.3503,
+          "n": 512,
+          "serialOpsPerSecond": 25124.9
+        },
+        "dependency_closure_32": {
+          "p50": 0.2722,
+          "p95": 0.3855,
+          "p99": 0.4747,
+          "max": 1.0499,
+          "n": 512,
+          "serialOpsPerSecond": 3492.3
+        },
+        "dependency_closure_256": {
+          "p50": 1.7908,
+          "p95": 2.1202,
+          "p99": 2.3887,
+          "max": 3.5078,
+          "n": 512,
+          "serialOpsPerSecond": 545
+        }
+      },
+      "mixedWorker": {
+        "concurrency": 8,
+        "n": 1024,
+        "wallMs": 275.93,
+        "requestsPerSecond": 3711.1,
+        "p50": 2.3775,
+        "p95": 2.7708,
+        "p99": 3.052,
+        "max": 3.2054
+      },
+      "mixedHttp": {
+        "concurrency": 8,
+        "n": 1024,
+        "wallMs": 396.01,
+        "requestsPerSecond": 2585.8,
+        "p50": 3.1241,
+        "p95": 5.7337,
+        "p99": 7.1614,
+        "max": 11.0742,
+        "serverPeakRssMiB": 91.41
+      },
+      "queryPlans": {
+        "record_by_id": [
+          {
+            "sql": "SELECT canonical_id,summary,details FROM catalog WHERE id=?",
+            "steps": [
+              "SEARCH catalog USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          }
+        ],
+        "exact_declaration": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM declarations d CROSS JOIN catalog c ON c.id=d.record_id WHERE c.seq < ? AND d.name=? ORDER BY c.seq DESC LIMIT ?",
+            "steps": [
+              "SEARCH d USING PRIMARY KEY (name=?)",
+              "SEARCH c USING INDEX sqlite_autoindex_catalog_1 (id=? AND rowid<?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          }
+        ],
+        "common_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "rare_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "fts_miss": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "deep_keyset_page": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM catalog c WHERE c.seq < ? AND c.is_alias=0 ORDER BY c.seq DESC LIMIT ?",
+            "steps": [
+              "SEARCH c USING INDEX catalog_newest (is_alias=? AND seq<?)"
+            ]
+          }
+        ],
+        "incremental_changes": [
+          {
+            "sql": "SELECT seq,event,record_id,at,body FROM events WHERE seq>? ORDER BY seq LIMIT ?",
+            "steps": [
+              "SEARCH events USING INTEGER PRIMARY KEY (rowid>?)"
+            ]
+          }
+        ],
+        "exact_structural_bucket": [
+          {
+            "sql": "SELECT record_id,declaration,canonical FROM certified_forms WHERE version=? AND hash=? ORDER BY record_id LIMIT 101",
+            "steps": [
+              "MERGE (UNION ALL)",
+              "LEFT",
+              "SEARCH forms USING INDEX forms_bucket (version=? AND hash=?)",
+              "RIGHT",
+              "SEARCH versioned_forms USING INDEX versioned_forms_bucket (version=? AND hash=?)"
+            ]
+          }
+        ],
+        "dependency_closure_32": [
+          {
+            "sql": "SELECT canonical_id,summary,details FROM catalog WHERE id=?",
+            "steps": [
+              "SEARCH catalog USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT c.id,c.canonical_id,c.summary,json_extract(c.details,'$.proofHash') AS digest,json_extract(c.details,'$.extends') AS extends_id FROM walk JOIN catalog c USING(id)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN walk",
+              "SEARCH c USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT e.source,e.target,e.type FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)"
+            ]
+          }
+        ],
+        "dependency_closure_256": [
+          {
+            "sql": "SELECT canonical_id,summary,details FROM catalog WHERE id=?",
+            "steps": [
+              "SEARCH catalog USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT c.id,c.canonical_id,c.summary,json_extract(c.details,'$.proofHash') AS digest,json_extract(c.details,'$.extends') AS extends_id FROM walk JOIN catalog c USING(id)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN walk",
+              "SEARCH c USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT e.source,e.target,e.type FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)"
+            ]
+          }
+        ]
+      },
+      "freshPlans": {
+        "common_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "fts_miss": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ]
+      },
+      "nameChecks": null
+    },
+    {
+      "tier": "synthetic",
+      "added": 99994,
+      "source": null,
+      "rows": {
+        "catalog": 100000,
+        "edges": 119528,
+        "forms": 100004,
+        "declarations": 99999,
+        "events": 100000
+      },
+      "dbMiB": 198.95,
+      "fixtureLoadSeconds": 2.98,
+      "highWaterRssMiB": 242.44,
+      "endingRssMiB": 241.81,
+      "sqliteVersion": "3.49.1",
+      "pragmas": {
+        "cacheSize": -2000,
+        "pageSize": 4096,
+        "journalMode": "wal"
+      },
+      "timings": {
+        "record_by_id": {
+          "p50": 0.0366,
+          "p95": 0.0516,
+          "p99": 0.2294,
+          "max": 0.3211,
+          "n": 512,
+          "serialOpsPerSecond": 23851.6
+        },
+        "exact_declaration": {
+          "p50": 0.0468,
+          "p95": 0.0549,
+          "p99": 0.0953,
+          "max": 0.255,
+          "n": 512,
+          "serialOpsPerSecond": 19462.4
+        },
+        "common_fts": {
+          "p50": 0.7685,
+          "p95": 0.8619,
+          "p99": 0.9924,
+          "max": 1.3295,
+          "n": 512,
+          "serialOpsPerSecond": 1274.4
+        },
+        "rare_fts": {
+          "p50": 0.0573,
+          "p95": 0.0654,
+          "p99": 0.0795,
+          "max": 0.3373,
+          "n": 512,
+          "serialOpsPerSecond": 16333.5
+        },
+        "fts_miss": {
+          "p50": 0.0538,
+          "p95": 0.0598,
+          "p99": 0.0711,
+          "max": 0.4752,
+          "n": 512,
+          "serialOpsPerSecond": 17508.3
+        },
+        "deep_keyset_page": {
+          "p50": 0.0871,
+          "p95": 0.1033,
+          "p99": 0.2568,
+          "max": 0.4434,
+          "n": 512,
+          "serialOpsPerSecond": 10720.5
+        },
+        "incremental_changes": {
+          "p50": 0.0586,
+          "p95": 0.0777,
+          "p99": 0.2442,
+          "max": 0.8167,
+          "n": 512,
+          "serialOpsPerSecond": 14949.5
+        },
+        "exact_structural_bucket": {
+          "p50": 0.0405,
+          "p95": 0.0507,
+          "p99": 0.0907,
+          "max": 0.4252,
+          "n": 512,
+          "serialOpsPerSecond": 22341.7
+        },
+        "dependency_closure_32": {
+          "p50": 0.284,
+          "p95": 0.3256,
+          "p99": 0.537,
+          "max": 0.683,
+          "n": 512,
+          "serialOpsPerSecond": 3401
+        },
+        "dependency_closure_256": {
+          "p50": 1.818,
+          "p95": 2.2603,
+          "p99": 2.6443,
+          "max": 8.4759,
+          "n": 512,
+          "serialOpsPerSecond": 526.1
+        }
+      },
+      "mixedWorker": {
+        "concurrency": 8,
+        "n": 1024,
+        "wallMs": 345.85,
+        "requestsPerSecond": 2960.9,
+        "p50": 2.9971,
+        "p95": 3.4972,
+        "p99": 3.9743,
+        "max": 5.004
+      },
+      "mixedHttp": {
+        "concurrency": 8,
+        "n": 1024,
+        "wallMs": 464.79,
+        "requestsPerSecond": 2203.1,
+        "p50": 3.4664,
+        "p95": 6.6005,
+        "p99": 7.9768,
+        "max": 10.4333,
+        "serverPeakRssMiB": 94.14
+      },
+      "queryPlans": {
+        "record_by_id": [
+          {
+            "sql": "SELECT canonical_id,summary,details FROM catalog WHERE id=?",
+            "steps": [
+              "SEARCH catalog USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          }
+        ],
+        "exact_declaration": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM declarations d CROSS JOIN catalog c ON c.id=d.record_id WHERE c.seq < ? AND d.name=? ORDER BY c.seq DESC LIMIT ?",
+            "steps": [
+              "SEARCH d USING PRIMARY KEY (name=?)",
+              "SEARCH c USING INDEX sqlite_autoindex_catalog_1 (id=? AND rowid<?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          }
+        ],
+        "common_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "rare_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "fts_miss": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "deep_keyset_page": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM catalog c WHERE c.seq < ? AND c.is_alias=0 ORDER BY c.seq DESC LIMIT ?",
+            "steps": [
+              "SEARCH c USING INDEX catalog_newest (is_alias=? AND seq<?)"
+            ]
+          }
+        ],
+        "incremental_changes": [
+          {
+            "sql": "SELECT seq,event,record_id,at,body FROM events WHERE seq>? ORDER BY seq LIMIT ?",
+            "steps": [
+              "SEARCH events USING INTEGER PRIMARY KEY (rowid>?)"
+            ]
+          }
+        ],
+        "exact_structural_bucket": [
+          {
+            "sql": "SELECT record_id,declaration,canonical FROM certified_forms WHERE version=? AND hash=? ORDER BY record_id LIMIT 101",
+            "steps": [
+              "MERGE (UNION ALL)",
+              "LEFT",
+              "SEARCH forms USING INDEX forms_bucket (version=? AND hash=?)",
+              "RIGHT",
+              "SEARCH versioned_forms USING INDEX versioned_forms_bucket (version=? AND hash=?)"
+            ]
+          }
+        ],
+        "dependency_closure_32": [
+          {
+            "sql": "SELECT canonical_id,summary,details FROM catalog WHERE id=?",
+            "steps": [
+              "SEARCH catalog USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT c.id,c.canonical_id,c.summary,json_extract(c.details,'$.proofHash') AS digest,json_extract(c.details,'$.extends') AS extends_id FROM walk JOIN catalog c USING(id)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN walk",
+              "SEARCH c USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT e.source,e.target,e.type FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)"
+            ]
+          }
+        ],
+        "dependency_closure_256": [
+          {
+            "sql": "SELECT canonical_id,summary,details FROM catalog WHERE id=?",
+            "steps": [
+              "SEARCH catalog USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT c.id,c.canonical_id,c.summary,json_extract(c.details,'$.proofHash') AS digest,json_extract(c.details,'$.extends') AS extends_id FROM walk JOIN catalog c USING(id)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN walk",
+              "SEARCH c USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT e.source,e.target,e.type FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)"
+            ]
+          }
+        ]
+      },
+      "freshPlans": {
+        "common_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "fts_miss": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ]
+      },
+      "nameChecks": null
+    },
+    {
+      "tier": "synthetic",
+      "added": 999994,
+      "source": null,
+      "rows": {
+        "catalog": 1000000,
+        "edges": 1195309,
+        "forms": 1000004,
+        "declarations": 999999,
+        "events": 1000000
+      },
+      "dbMiB": 1990.88,
+      "fixtureLoadSeconds": 52.12,
+      "highWaterRssMiB": 255.53,
+      "endingRssMiB": 254.48,
+      "sqliteVersion": "3.49.1",
+      "pragmas": {
+        "cacheSize": -2000,
+        "pageSize": 4096,
+        "journalMode": "wal"
+      },
+      "timings": {
+        "record_by_id": {
+          "p50": 0.036,
+          "p95": 0.0517,
+          "p99": 0.2033,
+          "max": 0.2368,
+          "n": 512,
+          "serialOpsPerSecond": 23244.2
+        },
+        "exact_declaration": {
+          "p50": 0.046,
+          "p95": 0.0493,
+          "p99": 0.0566,
+          "max": 0.0637,
+          "n": 512,
+          "serialOpsPerSecond": 20711.6
+        },
+        "common_fts": {
+          "p50": 6.375,
+          "p95": 6.5583,
+          "p99": 6.6246,
+          "max": 6.6967,
+          "n": 512,
+          "serialOpsPerSecond": 156.2
+        },
+        "rare_fts": {
+          "p50": 0.0667,
+          "p95": 0.0708,
+          "p99": 0.0827,
+          "max": 0.1279,
+          "n": 512,
+          "serialOpsPerSecond": 14284.1
+        },
+        "fts_miss": {
+          "p50": 0.058,
+          "p95": 0.0614,
+          "p99": 0.0651,
+          "max": 0.4805,
+          "n": 512,
+          "serialOpsPerSecond": 16452.5
+        },
+        "deep_keyset_page": {
+          "p50": 0.0863,
+          "p95": 0.0964,
+          "p99": 0.1172,
+          "max": 0.47,
+          "n": 512,
+          "serialOpsPerSecond": 11044.8
+        },
+        "incremental_changes": {
+          "p50": 0.0571,
+          "p95": 0.0647,
+          "p99": 0.0801,
+          "max": 0.3918,
+          "n": 512,
+          "serialOpsPerSecond": 16488.3
+        },
+        "exact_structural_bucket": {
+          "p50": 0.0384,
+          "p95": 0.0447,
+          "p99": 0.0599,
+          "max": 0.72,
+          "n": 512,
+          "serialOpsPerSecond": 23931.3
+        },
+        "dependency_closure_32": {
+          "p50": 0.2814,
+          "p95": 0.3109,
+          "p99": 0.6199,
+          "max": 0.861,
+          "n": 512,
+          "serialOpsPerSecond": 3402.4
+        },
+        "dependency_closure_256": {
+          "p50": 1.7918,
+          "p95": 2.2203,
+          "p99": 2.8763,
+          "max": 4.8991,
+          "n": 512,
+          "serialOpsPerSecond": 533.2
+        }
+      },
+      "mixedWorker": {
+        "concurrency": 8,
+        "n": 1024,
+        "wallMs": 960.59,
+        "requestsPerSecond": 1066,
+        "p50": 8.9115,
+        "p95": 9.6784,
+        "p99": 10.1492,
+        "max": 14.1082
+      },
+      "mixedHttp": {
+        "concurrency": 8,
+        "n": 1024,
+        "wallMs": 1060.96,
+        "requestsPerSecond": 965.2,
+        "p50": 8.0883,
+        "p95": 16.8752,
+        "p99": 18.1512,
+        "max": 31.6504,
+        "serverPeakRssMiB": 109.19
+      },
+      "queryPlans": {
+        "record_by_id": [
+          {
+            "sql": "SELECT canonical_id,summary,details FROM catalog WHERE id=?",
+            "steps": [
+              "SEARCH catalog USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          }
+        ],
+        "exact_declaration": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM declarations d CROSS JOIN catalog c ON c.id=d.record_id WHERE c.seq < ? AND d.name=? ORDER BY c.seq DESC LIMIT ?",
+            "steps": [
+              "SEARCH d USING PRIMARY KEY (name=?)",
+              "SEARCH c USING INDEX sqlite_autoindex_catalog_1 (id=? AND rowid<?)",
+              "USE TEMP B-TREE FOR ORDER BY"
+            ]
+          }
+        ],
+        "common_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "rare_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "fts_miss": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "deep_keyset_page": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM catalog c WHERE c.seq < ? AND c.is_alias=0 ORDER BY c.seq DESC LIMIT ?",
+            "steps": [
+              "SEARCH c USING INDEX catalog_newest (is_alias=? AND seq<?)"
+            ]
+          }
+        ],
+        "incremental_changes": [
+          {
+            "sql": "SELECT seq,event,record_id,at,body FROM events WHERE seq>? ORDER BY seq LIMIT ?",
+            "steps": [
+              "SEARCH events USING INTEGER PRIMARY KEY (rowid>?)"
+            ]
+          }
+        ],
+        "exact_structural_bucket": [
+          {
+            "sql": "SELECT record_id,declaration,canonical FROM certified_forms WHERE version=? AND hash=? ORDER BY record_id LIMIT 101",
+            "steps": [
+              "MERGE (UNION ALL)",
+              "LEFT",
+              "SEARCH forms USING INDEX forms_bucket (version=? AND hash=?)",
+              "RIGHT",
+              "SEARCH versioned_forms USING INDEX versioned_forms_bucket (version=? AND hash=?)"
+            ]
+          }
+        ],
+        "dependency_closure_32": [
+          {
+            "sql": "SELECT canonical_id,summary,details FROM catalog WHERE id=?",
+            "steps": [
+              "SEARCH catalog USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT c.id,c.canonical_id,c.summary,json_extract(c.details,'$.proofHash') AS digest,json_extract(c.details,'$.extends') AS extends_id FROM walk JOIN catalog c USING(id)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN walk",
+              "SEARCH c USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT e.source,e.target,e.type FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)"
+            ]
+          }
+        ],
+        "dependency_closure_256": [
+          {
+            "sql": "SELECT canonical_id,summary,details FROM catalog WHERE id=?",
+            "steps": [
+              "SEARCH catalog USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT c.id,c.canonical_id,c.summary,json_extract(c.details,'$.proofHash') AS digest,json_extract(c.details,'$.extends') AS extends_id FROM walk JOIN catalog c USING(id)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN walk",
+              "SEARCH c USING INDEX sqlite_autoindex_catalog_1 (id=?)"
+            ]
+          },
+          {
+            "sql": "WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?) LIMIT 513) SELECT e.source,e.target,e.type FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN (?,?,?)",
+            "steps": [
+              "CO-ROUTINE walk",
+              "SETUP",
+              "SCAN CONSTANT ROW",
+              "RECURSIVE STEP",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)",
+              "SCAN walk",
+              "SEARCH e USING PRIMARY KEY (source=? AND type=?)"
+            ]
+          }
+        ]
+      },
+      "freshPlans": {
+        "common_fts": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ],
+        "fts_miss": [
+          {
+            "sql": "SELECT c.seq,c.summary,c.canonical_id FROM search CROSS JOIN catalog c ON c.seq=search.rowid WHERE c.seq < ? AND c.is_alias=0 AND search MATCH ? AND search.rowid < ? ORDER BY search.rowid DESC LIMIT ?",
+            "steps": [
+              "SCAN search VIRTUAL TABLE INDEX 192:M1<",
+              "SEARCH c USING INTEGER PRIMARY KEY (rowid=?)"
+            ]
+          }
+        ]
+      },
+      "nameChecks": null
+    }
+  ]
+}

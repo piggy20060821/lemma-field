@@ -1,0 +1,106 @@
+{
+  "checkedUtc": "2026-12-01T15:51:51.279729+00:00",
+  "scope": "single owner-private hosted publication",
+  "recordId": "lf-t-3e0488dd6cbccf6be7ff",
+  "record": "https://lemma-field.moistswan1.chatgpt.site/api/v1/records/lf-t-3e0488dd6cbccf6be7ff",
+  "workflow": "https://github.com/piggy20060821/lemma-field/actions/runs/46681981217",
+  "artifacts": {
+    "proof.lean": "f95918d5652a991075fbf81ceff576650e99bb6971424c87243d04dae86fbf05",
+    "challenge.lean": "13924482a3cd72b5974683599745e18789f547719f710b994c161117c8469c59",
+    "comparator.log": "bbb042b9db23369d1fb1b999f002f437bc9a6ec1e2607eca99667bc9ffbb83f0"
+  },
+  "receipt": {
+    "comparatorExit": 0,
+    "policy": "lemmafield-lean-4.35-v1",
+    "commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+    "exports": {
+      "challenge": "f9aa94aa031254f1ddb7f1aa8a906cfa7a40e529019b9c64c1252aebe149f706",
+      "solution": "31c99e8664bfa39214f7ddea7d07ef337c55f1153ab3aa0f60f1b69f403e294d"
+    },
+    "configSha256": "4d67dd207b50f72dbe95645216f01d644392bf2d29db8049658709135d894a0d",
+    "auditMethod": "Lake.Check.checkAxioms/whitelist-subtraction",
+    "rawLogDigest": "125b997663427b79b872e5fde42bbd8949dae52317e9e645a353b6fa70180958",
+    "runId": "46681981217",
+    "tool": "lake comparator",
+    "mode": "paranoid",
+    "status": "accepted",
+    "toolchain": "leanprover/lean4:v4.35.0",
+    "kernels": [
+      "lean",
+      "lean-paranoid",
+      "lean4lean",
+      "nanoda",
+      "con-leche",
+      "con-ron"
+    ],
+    "isolation": "linux-bubblewrap-cgroup-v2",
+    "axioms": [
+      "propext",
+      "Quot.sound",
+      "Classical.choice"
+    ],
+    "usedAxioms": {
+      "FreshAgent.merge_three": [
+        "propext"
+      ]
+    },
+    "targets": [
+      "FreshAgent.merge_three"
+    ],
+    "proofHash": "f95918d5652a991075fbf81ceff576650e99bb6971424c87243d04dae86fbf05",
+    "challengeHash": "13924482a3cd72b5974683599745e18789f547719f710b994c161117c8469c59",
+    "logDigest": "bbb042b9db23369d1fb1b999f002f437bc9a6ec1e2607eca99667bc9ffbb83f0",
+    "workflowSha": "e63df98cef30b8726b8775a8ab8336646bafffe7",
+    "runAttempt": "4",
+    "dependencyAudit": {
+      "version": 1,
+      "method": "lean-export-parent-closure-v1",
+      "manifestSha256": "16d3751a35dee47e90abf15fb5af7d15602f3e006c0ed10f386792ae1f37b71c",
+      "referenceExportSha256": "7a0fdf557e9b14fbca5c999c358f3b53739c8579e595acaa62c0de420409e537",
+      "targets": {
+        "FreshAgent.merge_three": [
+          {
+            "declaration": "Lemmafield.Automata.synchronize_list",
+            "module": "da2b34feaeb026d27818f242992cad17afdb1d74157082b4908ef498746ac866",
+            "path": [
+              "FreshAgent.merge_three",
+              "Lemmafield.Automata.synchronize_list"
+            ]
+          }
+        ]
+      }
+    },
+    "comparatorTargets": [
+      "FreshAgent.merge_three",
+      "Lemmafield.Automata.synchronize_list"
+    ],
+    "at": "2026-12-01T15:50:57.880Z",
+    "log": "/api/v1/records/lf-t-3e0488dd6cbccf6be7ff/comparator.log",
+    "review": {
+      "by": "owner-editor",
+      "reason": "Independent mathematical review by GPT-6.2-Astra accepted a named specialization of synchronize_list. Applying it to [x,z] at anchor y gives one word and both stated equalities. The proof uses the pinned parent. See audits/revision/three-state-review.md.",
+      "at": "2026-12-01T15:39:54.335Z",
+      "significanceChecked": true,
+      "statementChecked": true,
+      "allClaimsCovered": true
+    }
+  },
+  "parents": [
+    {
+      "id": "lf-t-0003",
+      "version": 1,
+      "proofHash": "da2b34feaeb026d27818f242992cad17afdb1d74157082b4908ef498746ac866",
+      "challengeHash": "8a983b72963d832dd77c49e4e0b296980336739309e11c182b7f4349ad112a20"
+    }
+  ],
+  "edges": [
+    {
+      "type": "imports",
+      "target": "lf-t-0003"
+    },
+    {
+      "type": "kernel_uses",
+      "target": "lf-t-0003"
+    }
+  ]
+}

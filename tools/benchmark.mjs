@@ -339,7 +339,7 @@ async function tierRun(tier,size,work,corpus) {
     const measuredSize=tier==='lean'?leanRows.ids.length:tier==='synthetic'?size-referenceSize:referenceSize;
     if (tier==='reference') sqlite.exec('PRAGMA wal_checkpoint(TRUNCATE);');
     const tableCount=table=>sqlite.prepare('SELECT count(*) AS n FROM '+table).get().n;
-    const actual={catalog:tableCount('catalog'),edges:tableCount('edges'),forms:tableCount('forms'),declarations:tableCount('declarations'),events:tableCount('events')};
+    const actual={catalog:tableCount('catalog'),edges:tableCount('edges'),forms:tableCount('certified_forms'),declarations:tableCount('declarations'),events:tableCount('events')};
     assert.equal(actual.catalog,referenceSize+(tier==='reference'?0:measuredSize));
     const tests=createCases(tier,measuredSize,leanRows),timings={},queryPlans={};
     const freshPlans={};
