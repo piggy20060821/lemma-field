@@ -1,7 +1,8 @@
 // The only accepted canonical expression comes back from the kernel-checked transport in Extract.lean.
 import {createHash} from 'node:crypto';
 
-export const version = 'lf-struct-v1';
+export const legacyVersion = 'lf-struct-v1';
+export const version = 'lf-struct-v2';
 export const compiler = 'lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc';
 const LIMIT = Object.freeze({binders:32, leaves:128, states:4096, work:4_000_000, canonicalBytes:48000});
 const sha256 = text => createHash('sha256').update(text).digest('hex');
@@ -147,17 +148,26 @@ export function planDeclaration({name, expr}, limits = LIMIT) {
  * Trusted worker only. canonicalExpr must be returned by synchronous Lean kernel certification.
  * A hash hit is tested against the entire versioned byte string.
  */
-export function indexDeclaration({input, witness, canonicalExpr, challengeSha256}) {
+export function indexDeclaration({input, witness, canonicalExpr, challengeSha256, profile=version}) {
   if (!input || !witness || !canonicalExpr) return null;
   if (!/^[0-9a-f]{64}$/.test(challengeSha256)) throw new TypeError('challenge SHA-256 required');
-  const scope = input.coreOnly ? compiler + ':Init'
-    : compiler + ':challenge:' + challengeSha256 + ':defs:' + sha256(string(input.localDefinitions));
   if (!Array.isArray(input.localDefinitions) || input.coreOnly !== (input.localDefinitions.length === 0))
     throw new TypeError('invalid trusted constant closure');
-  const canonical = string([version, scope, input.universes, canonicalExpr]);
+  if (profile !== version && profile !== legacyVersion) throw new TypeError('unknown structural profile');
+  const base = compiler + ':Init';
+  const closure = input.localDefinitions;
+  // Scope is a display hint. V2 compares all compiled entries, even in a forced closure-digest collision.
+  let scope = base;
+  if (closure.length) {
+    const prefix = profile === legacyVersion ? compiler + ':challenge:' + challengeSha256 : base;
+    scope = prefix + ':defs:' + sha256(string(closure));
+  }
+  const canonical = profile === legacyVersion
+    ? string([legacyVersion, scope, input.universes, canonicalExpr])
+    : string([version, base, input.universes, canonicalExpr, closure]);
   if (Buffer.byteLength(canonical) > LIMIT.canonicalBytes) return null;
   return {
-    version, hash:sha256(canonical), canonical, name:input.name, scope,
+    version:profile, hash:sha256(canonical), canonical, name:input.name, scope,
     witness, certificate:{
       method:'lean-kernel-iff-to-normal-form', challengeSha256,
       sourceTypeSha256:sha256(string(input.expr)),
@@ -168,6 +178,7 @@ export function indexDeclaration({input, witness, canonicalExpr, challengeSha256
 }
 
 export function sameClass(left,right) {
-  return Boolean(left && right && left.version===version && right.version===version &&
-    left.hash===right.hash && left.canonical===right.canonical);
+  return Boolean(left && right && (left.version===version || left.version===legacyVersion) && left.version===right.version &&
+    typeof left.hash==='string' && /^[0-9a-f]{64}$/.test(left.hash) && left.hash===right.hash &&
+    typeof left.canonical==='string' && left.canonical.length>0 && left.canonical===right.canonical);
 }

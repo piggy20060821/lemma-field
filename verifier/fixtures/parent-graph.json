@@ -1,0 +1,412 @@
+{
+  "version": 1,
+  "parents": [
+    {
+      "claims": [
+        "Dep.alpha"
+      ],
+      "proof": "theorem Dep.alpha (x : Nat) : x + 0 = x := Nat.add_zero x\n",
+      "challenge": "theorem Dep.alpha (x : Nat) : x + 0 = x := by sorry\n",
+      "proofHash": "4d1860effae35d101c93132fce2fef4d93c99e9dfe607ee1c45f284232c18e1d",
+      "challengeHash": "6cd389bb80c4044dbaceb87ba8214b5215c9cccebabbb6e77ed842973c4a82af",
+      "receipt": {
+        "outcome": "accepted",
+        "reason": "comparator",
+        "tool": "lake comparator",
+        "mode": "paranoid",
+        "policy": "lemmafield-lean-4.35-v1",
+        "toolchain": "leanprover/lean4:v4.35.0",
+        "commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+        "proofHash": "4d1860effae35d101c93132fce2fef4d93c99e9dfe607ee1c45f284232c18e1d",
+        "challengeHash": "6cd389bb80c4044dbaceb87ba8214b5215c9cccebabbb6e77ed842973c4a82af",
+        "claims": [
+          "Dep.alpha"
+        ],
+        "permittedAxioms": [
+          "propext",
+          "Quot.sound",
+          "Classical.choice"
+        ],
+        "comparatorExit": 0,
+        "configSha256": "caeee711db1728748274bb015b1c0347d209a754ed4ec9bfc47613b6e752d1c4",
+        "logDigest": "dc6dbc89e6bc590d193dde5232c40278439c20ad326eeafab5ce856717801e94",
+        "elapsedMs": 6177,
+        "isolation": "linux-bubblewrap-cgroup-v2",
+        "kernels": [
+          "lean",
+          "lean-paranoid",
+          "lean4lean",
+          "nanoda",
+          "con-leche",
+          "con-ron"
+        ],
+        "exports": {
+          "challenge": "7bfb6e5ec04fad7037bf62a1a4a6a50df40bc99d09ec6c83b645cac2a0a66dfd",
+          "solution": "9eabc521269f5f430bb492b70710f799c30d44cfcad0aef623bae6bb8e98545f"
+        },
+        "axiomAudit": {
+          "Dep.alpha": []
+        },
+        "auditMethod": "Lake.Check.checkAxioms/whitelist-subtraction",
+        "rawLogDigest": "f6a51b378c4c10c582de1cb654d254e1f272ca7dd34f2e477c7cc68a61867bbe",
+        "transcript": "lemmafield-lean-4.35-v1\nLean commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc\nFrozen challenge export SHA-256 7bfb6e5ec04fad7037bf62a1a4a6a50df40bc99d09ec6c83b645cac2a0a66dfd\nFrozen solution export SHA-256 9eabc521269f5f430bb492b70710f799c30d44cfcad0aef623bae6bb8e98545f\nComparator accepted the statements and the permitted-axiom policy.\nReplayed successfully: lean, lean-paranoid, lean4lean, nanoda, con-leche, con-ron\nDep.alpha uses no axioms\n",
+        "semanticIndex": {
+          "version": "lf-struct-v2",
+          "declarations": {
+            "Dep.alpha": {
+              "version": "lf-struct-v2",
+              "hash": "014ac54797d83857e667af24d9468e79cb9ea9c3bf226a3fa2c8a41750154948",
+              "canonical": "[\"lf-struct-v2\",\"lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc:Init\",0,[\"f\",[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"Eq\",[[\"+\",[\"0\"]]]],[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"HAdd.hAdd\",[[\"0\"],[\"0\"],[\"0\"]]],[\"c\",\"Nat\",[]],[\"c\",\"Nat\",[]],[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"instHAdd\",[[\"0\"]]],[\"c\",\"Nat\",[]],[\"c\",\"instAddNat\",[]]],[\"b\",0],[\"a\",[\"c\",\"OfNat.ofNat\",[[\"0\"]]],[\"c\",\"Nat\",[]],[\"nat\",\"0\"],[\"a\",[\"c\",\"instOfNatNat\",[]],[\"nat\",\"0\"]]]],[\"b\",0]]],[]]",
+              "name": "Dep.alpha",
+              "scope": "lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc:Init",
+              "witness": {
+                "name": "Dep.alpha",
+                "order": [
+                  0
+                ],
+                "leaves": [
+                  {
+                    "source": 0,
+                    "flip": false
+                  }
+                ]
+              },
+              "certificate": {
+                "method": "lean-kernel-iff-to-normal-form",
+                "challengeSha256": "6cd389bb80c4044dbaceb87ba8214b5215c9cccebabbb6e77ed842973c4a82af",
+                "sourceTypeSha256": "f63644dbe596930fa4234171e6e08722b74490c1fca6153c0bdd2ee48fb218f5",
+                "verifier": "semantic/compute.mjs",
+                "compiler": "lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "claims": [
+        "Dep.beta"
+      ],
+      "proof": "theorem Dep.beta (x : Nat) : 0 + x = x := Nat.zero_add x\n",
+      "challenge": "theorem Dep.beta (x : Nat) : 0 + x = x := by sorry\n",
+      "proofHash": "08d1c53a1d9807cb9a9a97886067c5ea88457023ca5924424c05df4001c8da47",
+      "challengeHash": "ec7e9688075ad39b13456b7f5a533c775db3baccc4a53745db7867805ed4273f",
+      "receipt": {
+        "outcome": "accepted",
+        "reason": "comparator",
+        "tool": "lake comparator",
+        "mode": "paranoid",
+        "policy": "lemmafield-lean-4.35-v1",
+        "toolchain": "leanprover/lean4:v4.35.0",
+        "commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+        "proofHash": "08d1c53a1d9807cb9a9a97886067c5ea88457023ca5924424c05df4001c8da47",
+        "challengeHash": "ec7e9688075ad39b13456b7f5a533c775db3baccc4a53745db7867805ed4273f",
+        "claims": [
+          "Dep.beta"
+        ],
+        "permittedAxioms": [
+          "propext",
+          "Quot.sound",
+          "Classical.choice"
+        ],
+        "comparatorExit": 0,
+        "configSha256": "979c9df7181b1b3a2f77b1a95004613057fc6a5734d0cf0706f08482da52ca99",
+        "logDigest": "e9b39bcc03e5ae5ec94ec9a913e6eaaf464e20f0d51240d13da2b721034ec58a",
+        "elapsedMs": 5337,
+        "isolation": "linux-bubblewrap-cgroup-v2",
+        "kernels": [
+          "lean",
+          "lean-paranoid",
+          "lean4lean",
+          "nanoda",
+          "con-leche",
+          "con-ron"
+        ],
+        "exports": {
+          "challenge": "abc26ea700e9ef3cd495309215281a35e0579c9aff77861b620444451d0a486b",
+          "solution": "08cd691beafe5d38bcadfc2e125c429f40974b573c024ac6f96b51212c869996"
+        },
+        "axiomAudit": {
+          "Dep.beta": []
+        },
+        "auditMethod": "Lake.Check.checkAxioms/whitelist-subtraction",
+        "rawLogDigest": "d87bb9f178c8e3e6a60dde51fc7063eaf41db9cb06dfb7ca503c54a88ed04457",
+        "transcript": "lemmafield-lean-4.35-v1\nLean commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc\nFrozen challenge export SHA-256 abc26ea700e9ef3cd495309215281a35e0579c9aff77861b620444451d0a486b\nFrozen solution export SHA-256 08cd691beafe5d38bcadfc2e125c429f40974b573c024ac6f96b51212c869996\nComparator accepted the statements and the permitted-axiom policy.\nReplayed successfully: lean, lean-paranoid, lean4lean, nanoda, con-leche, con-ron\nDep.beta uses no axioms\n",
+        "semanticIndex": {
+          "version": "lf-struct-v2",
+          "declarations": {
+            "Dep.beta": {
+              "version": "lf-struct-v2",
+              "hash": "6d4e99bdc0a279adf0027cb1af798bf5cab819e29e46baec413a9fb28fe1bbe4",
+              "canonical": "[\"lf-struct-v2\",\"lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc:Init\",0,[\"f\",[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"Eq\",[[\"+\",[\"0\"]]]],[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"HAdd.hAdd\",[[\"0\"],[\"0\"],[\"0\"]]],[\"c\",\"Nat\",[]],[\"c\",\"Nat\",[]],[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"instHAdd\",[[\"0\"]]],[\"c\",\"Nat\",[]],[\"c\",\"instAddNat\",[]]],[\"a\",[\"c\",\"OfNat.ofNat\",[[\"0\"]]],[\"c\",\"Nat\",[]],[\"nat\",\"0\"],[\"a\",[\"c\",\"instOfNatNat\",[]],[\"nat\",\"0\"]]],[\"b\",0]],[\"b\",0]]],[]]",
+              "name": "Dep.beta",
+              "scope": "lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc:Init",
+              "witness": {
+                "name": "Dep.beta",
+                "order": [
+                  0
+                ],
+                "leaves": [
+                  {
+                    "source": 0,
+                    "flip": false
+                  }
+                ]
+              },
+              "certificate": {
+                "method": "lean-kernel-iff-to-normal-form",
+                "challengeSha256": "ec7e9688075ad39b13456b7f5a533c775db3baccc4a53745db7867805ed4273f",
+                "sourceTypeSha256": "d8e37befb2e60892ceef155775ebf1123f70c04d53c292719911e47b354579d2",
+                "verifier": "semantic/compute.mjs",
+                "compiler": "lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "claims": [
+        "Dep.gamma"
+      ],
+      "proof": "theorem Dep.gamma (x : Nat) : x * 1 = x := Nat.mul_one x\n",
+      "challenge": "theorem Dep.gamma (x : Nat) : x * 1 = x := by sorry\n",
+      "proofHash": "b858eb24443e894c92ffd20f28ccdcd020697623fd2d5e03d84a46b63b28edad",
+      "challengeHash": "017c3ae8289626f19a13fad9cc81a946c87d97542856bc5052f7494609a420c7",
+      "receipt": {
+        "outcome": "accepted",
+        "reason": "comparator",
+        "tool": "lake comparator",
+        "mode": "paranoid",
+        "policy": "lemmafield-lean-4.35-v1",
+        "toolchain": "leanprover/lean4:v4.35.0",
+        "commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+        "proofHash": "b858eb24443e894c92ffd20f28ccdcd020697623fd2d5e03d84a46b63b28edad",
+        "challengeHash": "017c3ae8289626f19a13fad9cc81a946c87d97542856bc5052f7494609a420c7",
+        "claims": [
+          "Dep.gamma"
+        ],
+        "permittedAxioms": [
+          "propext",
+          "Quot.sound",
+          "Classical.choice"
+        ],
+        "comparatorExit": 0,
+        "configSha256": "7425ca92eb9bbcd84b5813290a2a3ef645bd22dcd53e6456cf59a47f4f29eed7",
+        "logDigest": "324de35e5c74e161fea2ec8fe257fd6cc65108ae25b408a8df08afb94b106482",
+        "elapsedMs": 5052,
+        "isolation": "linux-bubblewrap-cgroup-v2",
+        "kernels": [
+          "lean",
+          "lean-paranoid",
+          "lean4lean",
+          "nanoda",
+          "con-leche",
+          "con-ron"
+        ],
+        "exports": {
+          "challenge": "1ab850500a432fad2223ea174c5a8231ff0d72219b8d444087703ec2a76b9529",
+          "solution": "6dc4504650dfa663a25a289230111375ac84f2cda0fa9b42365c90f614c45f74"
+        },
+        "axiomAudit": {
+          "Dep.gamma": []
+        },
+        "auditMethod": "Lake.Check.checkAxioms/whitelist-subtraction",
+        "rawLogDigest": "f6a51b378c4c10c582de1cb654d254e1f272ca7dd34f2e477c7cc68a61867bbe",
+        "transcript": "lemmafield-lean-4.35-v1\nLean commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc\nFrozen challenge export SHA-256 1ab850500a432fad2223ea174c5a8231ff0d72219b8d444087703ec2a76b9529\nFrozen solution export SHA-256 6dc4504650dfa663a25a289230111375ac84f2cda0fa9b42365c90f614c45f74\nComparator accepted the statements and the permitted-axiom policy.\nReplayed successfully: lean, lean-paranoid, lean4lean, nanoda, con-leche, con-ron\nDep.gamma uses no axioms\n",
+        "semanticIndex": {
+          "version": "lf-struct-v2",
+          "declarations": {
+            "Dep.gamma": {
+              "version": "lf-struct-v2",
+              "hash": "f2f9c803481fdedb3246988a877fcc1f95a0fb84a750814b28416a12801d27d0",
+              "canonical": "[\"lf-struct-v2\",\"lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc:Init\",0,[\"f\",[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"Eq\",[[\"+\",[\"0\"]]]],[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"HMul.hMul\",[[\"0\"],[\"0\"],[\"0\"]]],[\"c\",\"Nat\",[]],[\"c\",\"Nat\",[]],[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"instHMul\",[[\"0\"]]],[\"c\",\"Nat\",[]],[\"c\",\"instMulNat\",[]]],[\"b\",0],[\"a\",[\"c\",\"OfNat.ofNat\",[[\"0\"]]],[\"c\",\"Nat\",[]],[\"nat\",\"1\"],[\"a\",[\"c\",\"instOfNatNat\",[]],[\"nat\",\"1\"]]]],[\"b\",0]]],[]]",
+              "name": "Dep.gamma",
+              "scope": "lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc:Init",
+              "witness": {
+                "name": "Dep.gamma",
+                "order": [
+                  0
+                ],
+                "leaves": [
+                  {
+                    "source": 0,
+                    "flip": false
+                  }
+                ]
+              },
+              "certificate": {
+                "method": "lean-kernel-iff-to-normal-form",
+                "challengeSha256": "017c3ae8289626f19a13fad9cc81a946c87d97542856bc5052f7494609a420c7",
+                "sourceTypeSha256": "5e0d24d2a68d4a61e76f9ba6da4b0b20e5cfa852b31efe82d598215c69d12398",
+                "verifier": "semantic/compute.mjs",
+                "compiler": "lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "child": {
+    "claims": [
+      "Child.three",
+      "Child.unused"
+    ],
+    "proof": "import FieldDeps.D08d1c53a1d9807cb9a9a97886067c5ea88457023ca5924424c05df4001c8da47\nimport FieldDeps.D4d1860effae35d101c93132fce2fef4d93c99e9dfe607ee1c45f284232c18e1d\nimport FieldDeps.Db858eb24443e894c92ffd20f28ccdcd020697623fd2d5e03d84a46b63b28edad\ntheorem Child.three (x : Nat) : x + 0 = x ∧ 0 + x = x ∧ x * 1 = x := ⟨Dep.alpha x, Dep.beta x, Dep.gamma x⟩\ntheorem Child.unused (x : Nat) : x = x := rfl\n",
+    "challenge": "import FieldDeps.D08d1c53a1d9807cb9a9a97886067c5ea88457023ca5924424c05df4001c8da47\nimport FieldDeps.D4d1860effae35d101c93132fce2fef4d93c99e9dfe607ee1c45f284232c18e1d\nimport FieldDeps.Db858eb24443e894c92ffd20f28ccdcd020697623fd2d5e03d84a46b63b28edad\ntheorem Child.three (x : Nat) : x + 0 = x ∧ 0 + x = x ∧ x * 1 = x := by sorry\ntheorem Child.unused (x : Nat) : x = x := by sorry\n",
+    "proofHash": "1003acb90e503fafb5e69020e84362cebc18d6a6ca774121a813d058ca4ed0fb",
+    "challengeHash": "8c672a4339733381cbf6dde48d026b0f192b3284d246659577b3af5dc01ec0e9",
+    "receipt": {
+      "outcome": "accepted",
+      "reason": "comparator",
+      "tool": "lake comparator",
+      "mode": "paranoid",
+      "policy": "lemmafield-lean-4.35-v1",
+      "toolchain": "leanprover/lean4:v4.35.0",
+      "commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "proofHash": "1003acb90e503fafb5e69020e84362cebc18d6a6ca774121a813d058ca4ed0fb",
+      "challengeHash": "8c672a4339733381cbf6dde48d026b0f192b3284d246659577b3af5dc01ec0e9",
+      "claims": [
+        "Child.three",
+        "Child.unused"
+      ],
+      "permittedAxioms": [
+        "propext",
+        "Quot.sound",
+        "Classical.choice"
+      ],
+      "comparatorExit": 0,
+      "configSha256": "3f6e4794dd8f5e812325ad0c3cfbbc2e9ddee96e20466fdafab6e3ff015bb65b",
+      "logDigest": "5465fdc16892ca03e893211a20c19817724d81d3b051d21ab39bb10333cebede",
+      "elapsedMs": 9461,
+      "isolation": "linux-bubblewrap-cgroup-v2",
+      "kernels": [
+        "lean",
+        "lean-paranoid",
+        "lean4lean",
+        "nanoda",
+        "con-leche",
+        "con-ron"
+      ],
+      "exports": {
+        "challenge": "40fdb8701bf3c2c3f63812ff2395ec98ce526baa599318d01b22f5e42db3a8e7",
+        "solution": "e321be9b03a77c03ad1b246650c147d5a03eef4deeec066d8bfd773800956e3e"
+      },
+      "axiomAudit": {
+        "Child.three": [],
+        "Child.unused": []
+      },
+      "auditMethod": "Lake.Check.checkAxioms/whitelist-subtraction",
+      "rawLogDigest": "1bebe7b7947618ed68b0ddfa91e72696972f66efc427600ebafd25ff2dc71ebc",
+      "dependencyAudit": {
+        "version": 1,
+        "method": "lean-export-parent-closure-v1",
+        "manifestSha256": "abaed5ff93a8cf6ebab28b0f67cbe62f2d23d3f2a054cd3627b8671984a3dd55",
+        "referenceExportSha256": "5e7bb0f183d34a0f455f9f0e741a5c2c0e6de2dc57ad73142ef1b90dcf0180ad",
+        "targets": {
+          "Child.three": [
+            {
+              "declaration": "Dep.beta",
+              "module": "08d1c53a1d9807cb9a9a97886067c5ea88457023ca5924424c05df4001c8da47",
+              "path": [
+                "Child.three",
+                "Dep.beta"
+              ]
+            },
+            {
+              "declaration": "Dep.alpha",
+              "module": "4d1860effae35d101c93132fce2fef4d93c99e9dfe607ee1c45f284232c18e1d",
+              "path": [
+                "Child.three",
+                "Dep.alpha"
+              ]
+            },
+            {
+              "declaration": "Dep.gamma",
+              "module": "b858eb24443e894c92ffd20f28ccdcd020697623fd2d5e03d84a46b63b28edad",
+              "path": [
+                "Child.three",
+                "Dep.gamma"
+              ]
+            }
+          ],
+          "Child.unused": []
+        }
+      },
+      "transcript": "lemmafield-lean-4.35-v1\nLean commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc\nFrozen challenge export SHA-256 40fdb8701bf3c2c3f63812ff2395ec98ce526baa599318d01b22f5e42db3a8e7\nFrozen solution export SHA-256 e321be9b03a77c03ad1b246650c147d5a03eef4deeec066d8bfd773800956e3e\nComparator accepted the statements and the permitted-axiom policy.\nReplayed successfully: lean, lean-paranoid, lean4lean, nanoda, con-leche, con-ron\nChild.three uses no axioms\nChild.unused uses no axioms\nDependency audit SHA-256 f8ba1c7105a6a427a4e42b997aaf122bc7130c0f00af567c4389e1755e2f7799\n",
+      "semanticIndex": {
+        "version": "lf-struct-v2",
+        "declarations": {
+          "Child.three": {
+            "version": "lf-struct-v2",
+            "hash": "53b948cfa289e6a88a77c4543bb7ce0bad34ee3598efdfca9b3804f23e1bb5c1",
+            "canonical": "[\"lf-struct-v2\",\"lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc:Init\",0,[\"f\",[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"And\",[]],[\"a\",[\"c\",\"Eq\",[[\"+\",[\"0\"]]]],[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"HAdd.hAdd\",[[\"0\"],[\"0\"],[\"0\"]]],[\"c\",\"Nat\",[]],[\"c\",\"Nat\",[]],[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"instHAdd\",[[\"0\"]]],[\"c\",\"Nat\",[]],[\"c\",\"instAddNat\",[]]],[\"a\",[\"c\",\"OfNat.ofNat\",[[\"0\"]]],[\"c\",\"Nat\",[]],[\"nat\",\"0\"],[\"a\",[\"c\",\"instOfNatNat\",[]],[\"nat\",\"0\"]]],[\"b\",0]],[\"b\",0]],[\"a\",[\"c\",\"And\",[]],[\"a\",[\"c\",\"Eq\",[[\"+\",[\"0\"]]]],[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"HAdd.hAdd\",[[\"0\"],[\"0\"],[\"0\"]]],[\"c\",\"Nat\",[]],[\"c\",\"Nat\",[]],[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"instHAdd\",[[\"0\"]]],[\"c\",\"Nat\",[]],[\"c\",\"instAddNat\",[]]],[\"b\",0],[\"a\",[\"c\",\"OfNat.ofNat\",[[\"0\"]]],[\"c\",\"Nat\",[]],[\"nat\",\"0\"],[\"a\",[\"c\",\"instOfNatNat\",[]],[\"nat\",\"0\"]]]],[\"b\",0]],[\"a\",[\"c\",\"Eq\",[[\"+\",[\"0\"]]]],[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"HMul.hMul\",[[\"0\"],[\"0\"],[\"0\"]]],[\"c\",\"Nat\",[]],[\"c\",\"Nat\",[]],[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"instHMul\",[[\"0\"]]],[\"c\",\"Nat\",[]],[\"c\",\"instMulNat\",[]]],[\"b\",0],[\"a\",[\"c\",\"OfNat.ofNat\",[[\"0\"]]],[\"c\",\"Nat\",[]],[\"nat\",\"1\"],[\"a\",[\"c\",\"instOfNatNat\",[]],[\"nat\",\"1\"]]]],[\"b\",0]]]]],[]]",
+            "name": "Child.three",
+            "scope": "lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc:Init",
+            "witness": {
+              "name": "Child.three",
+              "order": [
+                0
+              ],
+              "leaves": [
+                {
+                  "source": 1,
+                  "flip": false
+                },
+                {
+                  "source": 0,
+                  "flip": false
+                },
+                {
+                  "source": 2,
+                  "flip": false
+                }
+              ]
+            },
+            "certificate": {
+              "method": "lean-kernel-iff-to-normal-form",
+              "challengeSha256": "8c672a4339733381cbf6dde48d026b0f192b3284d246659577b3af5dc01ec0e9",
+              "sourceTypeSha256": "74ada695045bda22102122ec7ace2ab279d6fd0d10fdc6adeedd85c43424d094",
+              "verifier": "semantic/compute.mjs",
+              "compiler": "lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+            }
+          },
+          "Child.unused": {
+            "version": "lf-struct-v2",
+            "hash": "74d3ccdf20516d054b47eee631654b4a3518d675c4dfe51699281d6163ea3535",
+            "canonical": "[\"lf-struct-v2\",\"lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc:Init\",0,[\"f\",[\"c\",\"Nat\",[]],[\"a\",[\"c\",\"Eq\",[[\"+\",[\"0\"]]]],[\"c\",\"Nat\",[]],[\"b\",0],[\"b\",0]]],[]]",
+            "name": "Child.unused",
+            "scope": "lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc:Init",
+            "witness": {
+              "name": "Child.unused",
+              "order": [
+                0
+              ],
+              "leaves": [
+                {
+                  "source": 0,
+                  "flip": false
+                }
+              ]
+            },
+            "certificate": {
+              "method": "lean-kernel-iff-to-normal-form",
+              "challengeSha256": "8c672a4339733381cbf6dde48d026b0f192b3284d246659577b3af5dc01ec0e9",
+              "sourceTypeSha256": "865dba73e7331a600408ff3b21daa0f02bc5d15c6453d4508beeca7e392fce9c",
+              "verifier": "semantic/compute.mjs",
+              "compiler": "lean4:4.35.0:eb6cafb7290e8bd5f2937522d8d804f58f02bafc"
+            }
+          }
+        }
+      }
+    },
+    "fragment": "theorem Child.three (x : Nat) : x + 0 = x ∧ 0 + x = x ∧ x * 1 = x := ⟨Dep.alpha x, Dep.beta x, Dep.gamma x⟩\ntheorem Child.unused (x : Nat) : x = x := rfl\n",
+    "challengeFragment": "theorem Child.three (x : Nat) : x + 0 = x ∧ 0 + x = x ∧ x * 1 = x := by sorry\ntheorem Child.unused (x : Nat) : x = x := by sorry\n"
+  },
+  "roots": [
+    "08d1c53a1d9807cb9a9a97886067c5ea88457023ca5924424c05df4001c8da47",
+    "4d1860effae35d101c93132fce2fef4d93c99e9dfe607ee1c45f284232c18e1d",
+    "b858eb24443e894c92ffd20f28ccdcd020697623fd2d5e03d84a46b63b28edad"
+  ]
+}

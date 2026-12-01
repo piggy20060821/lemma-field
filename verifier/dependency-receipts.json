@@ -1,0 +1,266 @@
+{
+  "version": 1,
+  "arch": "aarch64",
+  "release": "6.1.0-57-cloud-arm64",
+  "kernels": 6,
+  "cases": [
+    {
+      "case": "single",
+      "claims": [
+        "Child.single"
+      ],
+      "proofSha256": "1056a09cbf26866b9b9f9abbd30352d907830fd7b90b234891089d3ce2e15a88",
+      "challengeSha256": "b480e53b91682f26d32ce4ce5f9ec566f87c0822c7840b53be48bd105a6d2d19",
+      "wallMs": 5981,
+      "outcome": "accepted",
+      "reason": "comparator",
+      "logDigest": "bfc95b84494c2119a348b2c6e0bd9e070c34112f6e07c1d21f75696c2ad73d6e",
+      "exports": {
+        "challenge": "1f601a0ec107d75fea20d2d87b3b2b3b38fcfee5909c7b7b6397204b36de7c16",
+        "solution": "8d740b1c097c758b6c126300cce407af99952a8b4b36eed6fc8e9e5d0bf09f56"
+      },
+      "axiomAudit": {
+        "Child.single": []
+      },
+      "dependencyAudit": {
+        "version": 1,
+        "method": "lean-export-parent-closure-v1",
+        "manifestSha256": "5ee410ee019e5a1a1d6f90d2c814af6699a336d91a16f4c80822aef0be9c20dd",
+        "referenceExportSha256": "9eabc521269f5f430bb492b70710f799c30d44cfcad0aef623bae6bb8e98545f",
+        "targets": {
+          "Child.single": [
+            {
+              "declaration": "Dep.alpha",
+              "module": "4d1860effae35d101c93132fce2fef4d93c99e9dfe607ee1c45f284232c18e1d",
+              "path": [
+                "Child.single",
+                "Dep.alpha"
+              ]
+            }
+          ]
+        }
+      },
+      "kernels": [
+        "lean",
+        "lean-paranoid",
+        "lean4lean",
+        "nanoda",
+        "con-leche",
+        "con-ron"
+      ],
+      "commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "policy": "lemmafield-lean-4.35-v1",
+      "comparatorExit": 0,
+      "isolation": "linux-bubblewrap-cgroup-v2",
+      "transcript": "lemmafield-lean-4.35-v1\nLean commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc\nFrozen challenge export SHA-256 1f601a0ec107d75fea20d2d87b3b2b3b38fcfee5909c7b7b6397204b36de7c16\nFrozen solution export SHA-256 8d740b1c097c758b6c126300cce407af99952a8b4b36eed6fc8e9e5d0bf09f56\nComparator accepted the statements and the permitted-axiom policy.\nReplayed successfully: lean, lean-paranoid, lean4lean, nanoda, con-leche, con-ron\nChild.single uses no axioms\nDependency audit SHA-256 e7e83eda6183bf4226c36a24c6d3d82449776fd7b23b9bbad4851f0faeabc847\n"
+    },
+    {
+      "case": "three-independent-and-unused",
+      "claims": [
+        "Child.three",
+        "Child.unused"
+      ],
+      "proofSha256": "1003acb90e503fafb5e69020e84362cebc18d6a6ca774121a813d058ca4ed0fb",
+      "challengeSha256": "8c672a4339733381cbf6dde48d026b0f192b3284d246659577b3af5dc01ec0e9",
+      "wallMs": 6389,
+      "outcome": "accepted",
+      "reason": "comparator",
+      "logDigest": "5465fdc16892ca03e893211a20c19817724d81d3b051d21ab39bb10333cebede",
+      "exports": {
+        "challenge": "40fdb8701bf3c2c3f63812ff2395ec98ce526baa599318d01b22f5e42db3a8e7",
+        "solution": "e321be9b03a77c03ad1b246650c147d5a03eef4deeec066d8bfd773800956e3e"
+      },
+      "axiomAudit": {
+        "Child.three": [],
+        "Child.unused": []
+      },
+      "dependencyAudit": {
+        "version": 1,
+        "method": "lean-export-parent-closure-v1",
+        "manifestSha256": "abaed5ff93a8cf6ebab28b0f67cbe62f2d23d3f2a054cd3627b8671984a3dd55",
+        "referenceExportSha256": "5e7bb0f183d34a0f455f9f0e741a5c2c0e6de2dc57ad73142ef1b90dcf0180ad",
+        "targets": {
+          "Child.three": [
+            {
+              "declaration": "Dep.beta",
+              "module": "08d1c53a1d9807cb9a9a97886067c5ea88457023ca5924424c05df4001c8da47",
+              "path": [
+                "Child.three",
+                "Dep.beta"
+              ]
+            },
+            {
+              "declaration": "Dep.alpha",
+              "module": "4d1860effae35d101c93132fce2fef4d93c99e9dfe607ee1c45f284232c18e1d",
+              "path": [
+                "Child.three",
+                "Dep.alpha"
+              ]
+            },
+            {
+              "declaration": "Dep.gamma",
+              "module": "b858eb24443e894c92ffd20f28ccdcd020697623fd2d5e03d84a46b63b28edad",
+              "path": [
+                "Child.three",
+                "Dep.gamma"
+              ]
+            }
+          ],
+          "Child.unused": []
+        }
+      },
+      "kernels": [
+        "lean",
+        "lean-paranoid",
+        "lean4lean",
+        "nanoda",
+        "con-leche",
+        "con-ron"
+      ],
+      "commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "policy": "lemmafield-lean-4.35-v1",
+      "comparatorExit": 0,
+      "isolation": "linux-bubblewrap-cgroup-v2",
+      "transcript": "lemmafield-lean-4.35-v1\nLean commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc\nFrozen challenge export SHA-256 40fdb8701bf3c2c3f63812ff2395ec98ce526baa599318d01b22f5e42db3a8e7\nFrozen solution export SHA-256 e321be9b03a77c03ad1b246650c147d5a03eef4deeec066d8bfd773800956e3e\nComparator accepted the statements and the permitted-axiom policy.\nReplayed successfully: lean, lean-paranoid, lean4lean, nanoda, con-leche, con-ron\nChild.three uses no axioms\nChild.unused uses no axioms\nDependency audit SHA-256 f8ba1c7105a6a427a4e42b997aaf122bc7130c0f00af567c4389e1755e2f7799\n"
+    },
+    {
+      "case": "diamond",
+      "claims": [
+        "Child.diamond"
+      ],
+      "proofSha256": "e1a94eb5f14f425595af9d64c89eccf7cbc5a23826a1ba1442db14c1d624d1f2",
+      "challengeSha256": "f3445e0834eaf2a3726d941630b074336b98742e101d82ed0f785503469759f0",
+      "wallMs": 6790,
+      "outcome": "accepted",
+      "reason": "comparator",
+      "logDigest": "a36fca268b2d11600ea45b96ee9464863ae24998b8510d34f42386d8f9457aa5",
+      "exports": {
+        "challenge": "970b8588842f389dc99fe1a1e839a003fbc9673757ce976084a639b11b71ee10",
+        "solution": "e3f978c38080b8ecc71ce9de3dd436026bb4a7fbb8beccbc8f2c7a6ce9433cd0"
+      },
+      "axiomAudit": {
+        "Child.diamond": []
+      },
+      "dependencyAudit": {
+        "version": 1,
+        "method": "lean-export-parent-closure-v1",
+        "manifestSha256": "34d88e08a97c00d7a65888a8d4dcaa1c0fee9ba1a3aa83fccbabc7e94f2255e2",
+        "referenceExportSha256": "9ac6970917b323be60fc1664952ebf485367a019b2b52772b153b2d11c84738d",
+        "targets": {
+          "Child.diamond": [
+            {
+              "declaration": "Dep.right",
+              "module": "29fc8673b90b588f02d47d136926a3d2cc6acb3a7674dd61c53963db78b13b2f",
+              "path": [
+                "Child.diamond",
+                "Dep.right"
+              ]
+            },
+            {
+              "declaration": "Dep.left",
+              "module": "4d591ce73638396ba7b13b26da8c62ba2194aaa3804e7d4fd8dc180530c7fcc8",
+              "path": [
+                "Child.diamond",
+                "Dep.left"
+              ]
+            },
+            {
+              "declaration": "Dep.base",
+              "module": "da9b022dc61bf84cecbfed3995168c1d6dd2432b69585073c1deb6997d571cee",
+              "path": [
+                "Child.diamond",
+                "Dep.left",
+                "Dep.base"
+              ]
+            }
+          ]
+        }
+      },
+      "kernels": [
+        "lean",
+        "lean-paranoid",
+        "lean4lean",
+        "nanoda",
+        "con-leche",
+        "con-ron"
+      ],
+      "commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "policy": "lemmafield-lean-4.35-v1",
+      "comparatorExit": 0,
+      "isolation": "linux-bubblewrap-cgroup-v2",
+      "transcript": "lemmafield-lean-4.35-v1\nLean commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc\nFrozen challenge export SHA-256 970b8588842f389dc99fe1a1e839a003fbc9673757ce976084a639b11b71ee10\nFrozen solution export SHA-256 e3f978c38080b8ecc71ce9de3dd436026bb4a7fbb8beccbc8f2c7a6ce9433cd0\nComparator accepted the statements and the permitted-axiom policy.\nReplayed successfully: lean, lean-paranoid, lean4lean, nanoda, con-leche, con-ron\nChild.diamond uses no axioms\nDependency audit SHA-256 6ecba6942d932c9bd68aa2b33b017a584bdbeb7dba5af6560dcc288003d06bc9\n"
+    },
+    {
+      "case": "ambiguous-registered-parent-name",
+      "claims": [
+        "Child.ambiguous"
+      ],
+      "proofSha256": "c43618dfcebb12f2ca0baf8f6f3bc1c39ae70b6d5ca526a932613d234d1e6615",
+      "challengeSha256": "4770c63da9f4560608756455ee7d3b1c687df618fc98d6b7bfd8782f37af751c",
+      "wallMs": 0,
+      "outcome": "retry",
+      "reason": "dependency_name_conflict",
+      "logDigest": "2492a9c991cfa5e3ae1efc5f1905884598a8ab0bfdcf3ff9726c62e466c69218"
+    },
+    {
+      "case": "incompatible-parent-names",
+      "claims": [
+        "Child.conflict"
+      ],
+      "proofSha256": "836885df99b7183e7171df84b62f17dd55231f30dccf32201ff155b9067b311c",
+      "challengeSha256": "57ca807e73a7a771220b1e208537208ecf0ed15b01581e39a9d3f3c4477dac95",
+      "wallMs": 542,
+      "outcome": "retry",
+      "reason": "dependency_challenge_build",
+      "logDigest": "27b5f7a9446af681a4e8aa548bf15ee1a0d0899102bae62aabdb29faf100c38a"
+    },
+    {
+      "case": "wrong-parent-owner",
+      "claims": [
+        "Child.owner"
+      ],
+      "proofSha256": "fa3e7359b6ff7d25d8128c3a0268050d09e6f750699a2f726b4b7baaf7a2ddf3",
+      "challengeSha256": "960be914ac7dcdf8682b09fba98b89fe2ea367810b977cf586d04d7746191b60",
+      "wallMs": 1470,
+      "outcome": "retry",
+      "reason": "dependency_ownership",
+      "logDigest": "10bc20a0f7f3728f068553ce2d2ea8cdcecbb8581fa94195592ca3f1d8ca5e8b"
+    },
+    {
+      "case": "nonstandard-axiom-in-child",
+      "claims": [
+        "Child.illegal"
+      ],
+      "proofSha256": "3568aeac69e94c0fb84a4f351ea2224a6006c0ef4a79d9d4aeae38ffe27edd7f",
+      "challengeSha256": "0e9a6ad0cb3edce7c6e1562ed35069da8e6e045fd110b07da0ddf7d9b1d37cd2",
+      "wallMs": 6326,
+      "outcome": "rejected",
+      "reason": "comparator",
+      "logDigest": "2a020ab1ba2504ec8e06509194039e9f8a9de12b8f578434e3e9533d626d2417",
+      "commit": "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+      "policy": "lemmafield-lean-4.35-v1",
+      "comparatorExit": 1,
+      "isolation": "linux-bubblewrap-cgroup-v2"
+    },
+    {
+      "case": "nonstandard-axiom-in-parent",
+      "claims": [
+        "Child.badParent"
+      ],
+      "proofSha256": "b4801fd3cca92f3415a58f9c0c40f9fe181cbc729a2cd9d65090485ccf4ae8ed",
+      "challengeSha256": "f1ffa57a5edc9ff4611bf3f0e9f14f7fecd117196093c3906c5fe2dfda4d93a7",
+      "wallMs": 1672,
+      "outcome": "retry",
+      "reason": "dependency_comparator",
+      "logDigest": "2a020ab1ba2504ec8e06509194039e9f8a9de12b8f578434e3e9533d626d2417"
+    }
+  ],
+  "runner": {
+    "os": "Debian GNU/Linux 12",
+    "virtualCPUs": 2,
+    "memoryGiB": 4,
+    "virtualization": "Lima with Apple Virtualization.framework",
+    "worker": "Bubblewrap and systemd cgroup v2"
+  },
+  "command": "python3 -B verifier/worker.py dependency-smoke --state <new-directory>"
+}

@@ -4,7 +4,7 @@ import {viewHome,viewLibrary,viewTrack,viewRecord,viewDocs,viewError} from './vi
 import {api,dbOf,one,many,json,text,html,response,readJson,problem,missing,RequestError,hashPattern,boundedInt} from './http.js';
 import {initialize,listing,stats,getRecord,readObject,neighbors,context,equivalence} from './storage.js';
 import {submit,submissionStatus,reviewQueue,reviewSource,review,claimVerifierJob,finishVerification} from './submissions.js';
-import {frontier,taskDetail,leaseTask,checkpoint} from './frontier.js';
+import {frontier,taskDetail,leaseTask,checkpoint,rawCheckpoint} from './frontier.js';
 import {changes,stream,wakeStreams} from './sync.js';
 import {agentGuide,openapi} from './protocol.js';
 
@@ -70,7 +70,7 @@ async function route(request,env) {
         case undefined:return json(record);
         case 'context':return json(await context(db,id,params.get('mode')??'research'));
         case 'forms': {
-          const rows=await many(db,'SELECT version,hash,canonical,declaration AS name,witness FROM forms WHERE record_id=?',id);
+          const rows=await many(db,'SELECT version,hash,canonical,declaration AS name,witness FROM certified_forms WHERE record_id=? ORDER BY version DESC,declaration',id);
           return json({id,forms:rows.map(row=>({...row,...JSON.parse(row.witness)}))});
         }
         case 'versions': {
@@ -92,6 +92,8 @@ async function route(request,env) {
         }
       }
     }
+    const raw=p.match(/^\/api\/v1\/frontier\/(lf-c-[a-f0-9]+)\/checkpoints\/(\d{1,15})\/raw$/);
+    if(raw) return rawCheckpoint(db,raw[1],Number(raw[2]));
     const privateItem=p.match(/^\/api\/v1\/(submissions|frontier|ops\/source)\/(lf-[tcp]-[a-f0-9]+)$/);
     if (privateItem) {
       const [,type,id]=privateItem;
@@ -105,9 +107,9 @@ async function route(request,env) {
     if (p===api+'/ops/jobs') return claimVerifierJob(request,env);
     if (p===api+'/candidates') {
       const input=await readJson(request,95000);
-      if (input.version!=='lf-struct-v1'||!hashPattern.test(input.hash??'') || (input.canonical!=null && typeof input.canonical!=='string'))
+      if (!['lf-struct-v1','lf-struct-v2'].includes(input.version)||!hashPattern.test(input.hash??'') || (input.canonical!=null && typeof input.canonical!=='string'))
         problem(422,'signature','Supply a versioned structural SHA-256 fingerprint.');
-      const rows=await many(db,'SELECT record_id,declaration,canonical FROM forms WHERE version=? AND hash=? ORDER BY record_id LIMIT 101',input.version,input.hash);
+      const rows=await many(db,'SELECT record_id,declaration,canonical FROM certified_forms WHERE version=? AND hash=? ORDER BY record_id LIMIT 101',input.version,input.hash);
       return json({relation:'candidate',items:rows.slice(0,100).map(r=>({id:r.record_id,name:r.declaration,encodingMatches:input.canonical!=null && r.canonical===input.canonical})),truncated:rows.length>100});
     }
     const mutation=p.match(/^\/api\/v1\/ops\/(review|verification)\/(lf-[tcp]-[a-f0-9]+)$/);

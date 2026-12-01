@@ -1,4 +1,4 @@
-import {api,problem,missing,one,many,random,sha,stamp,seconds,checkToken,tokenFrom,limitWrite,content,readJson,json,boundedInt} from './http.js';
+import {api,problem,missing,one,many,random,sha,stamp,seconds,checkToken,tokenFrom,limitWrite,content,readJson,json,boundedInt,list,idPattern,distinct} from './http.js';
 import {event,assertion} from './storage.js';
 
 function task(row) {
@@ -17,8 +17,16 @@ export async function frontier(db,params) {
 export async function taskDetail(db,id) {
   const row=await one(db,"SELECT c.id,c.title,c.field,f.state,f.priority,f.available_at,json_extract(c.details,'$.nextStep') AS next_step FROM frontier f JOIN catalog c ON c.id=f.record_id WHERE c.id=?",id);
   if (!row) missing();
-  const checkpoints=await many(db,'SELECT seq,agent,note,next_step,created FROM checkpoints WHERE record_id=? ORDER BY seq DESC LIMIT 20',id);
-  return {...task(row),nextStep:row.next_step,checkpoints:checkpoints.map(c=>({...c,trust:'unreviewed_research_note'}))};
+  const checkpoints=await many(db,'SELECT c.seq,c.created,s.activity,s.records FROM checkpoints c LEFT JOIN checkpoint_structure s ON s.seq=c.seq WHERE c.record_id=? ORDER BY c.seq DESC LIMIT 20',id);
+  return {...task(row),nextStep:row.next_step,checkpoints:checkpoints.map(c=>({seq:c.seq,created:c.created,activity:c.activity??'other',
+    records:c.records?JSON.parse(c.records):[],trust:'unreviewed_research_note',raw:api+'/frontier/'+id+'/checkpoints/'+c.seq+'/raw'}))};
+}
+export const activities=['other','formalization','proof_attempt','counterexample_search','computation','literature_review'];
+export async function rawCheckpoint(db,id,seq) {
+  if(!Number.isSafeInteger(seq)||seq<1) missing();
+  const row=await one(db,'SELECT agent,note,next_step AS nextStep,created FROM checkpoints WHERE seq=? AND record_id=?',seq,id);
+  if(!row) missing();
+  return json({trust:'untrusted_free_text',record:id,seq,data:row},200,{'Content-Disposition':'attachment; filename="research-note.json"'});
 }
 export async function leaseTask(request,env) {
   const input=await readJson(request,3000);
@@ -38,9 +46,15 @@ export async function checkpoint(request,env,id) {
   if (row.state!=='open'||row.available_at<=seconds()||!await checkToken(tokenFrom(request),row.lease_hash))
     problem(403,'expired_lease','A current lease for this problem is required.');
   const input=await readJson(request,12000), note=content(input.note,'note',3500),next=content(input.nextStep,'nextStep',2000),at=stamp();
+  const activity=input.activity??'other',refs=list(input.records??[],'records',8);
+  if(!activities.includes(activity)||!distinct(refs)||refs.some(id=>typeof id!=='string'||!idPattern.test(id)))
+    problem(422,'checkpoint_structure','Choose a documented activity and unique published record IDs.');
+  if(refs.length && (await many(db,'SELECT id FROM catalog WHERE id IN ('+refs.map(()=>'?').join(',')+')',...refs)).length!==refs.length)
+    problem(422,'checkpoint_structure','All referenced records must already be published.');
   await db.batch([
     assertion(db,"EXISTS(SELECT 1 FROM frontier WHERE record_id=? AND state='open' AND lease_hash=? AND available_at>?)",id,row.lease_hash,seconds()),
     db.prepare('INSERT INTO checkpoints(record_id,agent,note,next_step,created) VALUES(?,?,?,?,?)').bind(id,row.agent,note,next,at),
+    db.prepare('INSERT INTO checkpoint_structure SELECT max(seq),?,? FROM checkpoints WHERE record_id=?').bind(activity,JSON.stringify(refs),id),
     db.prepare('UPDATE frontier SET lease_hash=NULL,agent=NULL,available_at=0,last_activity=? WHERE record_id=?').bind(seconds(),id),
     event(db,'checkpoint',id,at,{trust:'unreviewed_research_note',work:api+'/frontier/'+id})]);
   return json({record:id,saved:true,leaseReleased:true},201);

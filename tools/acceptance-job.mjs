@@ -1,6 +1,6 @@
 import {mkdir,readFile,writeFile,access} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
-import {randomBytes} from 'node:crypto';
+import {randomBytes,createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {openDatabase} from './local-db.mjs';
 import service from '../dist/server/index.js';
@@ -15,7 +15,7 @@ if (action==='prepare') {
 }
 const db=openDatabase(path);
 const reviewer=randomBytes(32).toString('hex'),verifier=randomBytes(32).toString('hex');
-const env={DB:db.binding,REVIEWER_TOKEN:reviewer,localVerifier:value=>value===verifier};
+const env={DB:db.binding,REVIEWER_IDENTITIES:JSON.stringify([{id:'fixture-reviewer',sha256:createHash('sha256').update(reviewer).digest('hex'),scopes:['decide','read']}]),localVerifier:value=>value===verifier};
 const base='http://localhost/api/v1';
 async function call(route,method='GET',body=null,token=null,expected=200) {
   const r=await service.fetch(new Request(base+route,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})}),env);

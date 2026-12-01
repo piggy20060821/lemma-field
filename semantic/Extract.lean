@@ -55,6 +55,51 @@ private def encoded (params : List Name) (e : Expr) : MetaM Json := do
   | .ok j => pure j
   | .error message => throwError "{message}"
 
+private def readNat (j : Json) : Encode Nat := do
+  let .ok n := j.getNat? | throw "expected a natural number"
+  return n
+
+private def readName (s : String) : Encode Name := do
+  let n := s.toName
+  unless n.toString == s do throw "ambiguous Lean name"
+  return n
+
+private partial def readLevel (params : List Name) (j : Json) : Encode Level := do
+  tick
+  match j with
+  | .arr #[.str "0"] => return .zero
+  | .arr #[.str "+", u] => return .succ (← readLevel params u)
+  | .arr #[.str "max", u, v] => return .max (← readLevel params u) (← readLevel params v)
+  | .arr #[.str "imax", u, v] => return .imax (← readLevel params u) (← readLevel params v)
+  | .arr #[.str "u", i] =>
+    let some n := params[← readNat i]? | throw "unknown universe parameter"
+    return .param n
+  | _ => throw "unsupported universe expression"
+
+/-- Reconstruct the right-hand statement inside the shared compiled environment.
+Binder names, binder presentation, metadata and let-dependency hints have no effect on the kernel type. -/
+private partial def readExpr (params : List Name) (j : Json) : Encode Expr := do
+  tick
+  let read := readExpr params
+  match j with
+  | .arr #[.str "b", i] => return .bvar (← readNat i)
+  | .arr #[.str "s", u] => return .sort (← readLevel params u)
+  | .arr #[.str "c", .str s, .arr us] =>
+    return .const (← readName s) (← us.mapM (readLevel params)).toList
+  | .arr #[.str "f", t, b] => return .forallE .anonymous (← read t) (← read b) .default
+  | .arr #[.str "l", t, b] => return .lam .anonymous (← read t) (← read b) .default
+  | .arr #[.str "let", t, v, b] => return .letE .anonymous (← read t) (← read v) (← read b) false
+  | .arr #[.str "nat", .str s] =>
+    let some n := s.toNat? | throw "invalid natural literal"
+    return .lit (.natVal n)
+  | .arr #[.str "str", .str s] => return .lit (.strVal s)
+  | .arr #[.str "p", .str s, i, b] => return .proj (← readName s) (← readNat i) (← read b)
+  | .arr parts =>
+    unless parts.size ≥ 3 && parts[0]? == some (.str "a") do throw "invalid application"
+    let fn ← read parts[1]!
+    return mkAppN fn (← (parts.extract 2 parts.size).mapM read)
+  | _ => throw "unsupported expression"
+
 structure LeafPlan where
   source : Nat
   flip : Bool
@@ -92,8 +137,8 @@ private def reversedEq (e : Expr) : MetaM Expr := do
   return mkApp2 e.appFn!.appFn! e.appArg! e.appFn!.appArg!
 
 /-- Construct both transports from telescope abstraction/application, projections, and symmetry. -/
-private def certify (ci : ConstantInfo) (w : Witness) : MetaM Json := do
-  let (canonical, proof) ← forallTelescope ci.type fun xs body => do
+private def buildTransport (original : Expr) (w : Witness) : MetaM (Expr × Expr) := do
+  let (canonical, proof) ← forallTelescope original fun xs body => do
     let leaves := (leavesOf body).toArray
     unless permutation w.order xs.size && permutation (w.leaves.map (·.source)) leaves.size do
       throwError "witness is not a permutation"
@@ -103,7 +148,7 @@ private def certify (ci : ConstantInfo) (w : Witness) : MetaM Json := do
       if item.flip then reversedEq leaf else pure leaf
     let targetBody := mkAndN targetLeaves.toList
     let target ← mkForallFVars ys targetBody
-    let fwd ← withLocalDeclD `given ci.type fun h => do
+    let fwd ← withLocalDeclD `given original fun h => do
       let parts ← projectLeaves body (mkAppN h xs)
       let moved ← w.leaves.mapM fun item => do
         let part := parts[item.source]!
@@ -119,34 +164,51 @@ private def certify (ci : ConstantInfo) (w : Witness) : MetaM Json := do
       let out ← rebuild body restored 0
       mkLambdaFVars #[h] (← mkLambdaFVars xs out.1)
     return (target, ← mkAppM ``Iff.intro #[fwd,bwd])
-  let proof ← instantiateMVars proof
-  let canonical ← instantiateMVars canonical
-  if proof.hasFVar || proof.hasMVar || proof.getUsedConstants.contains ci.name ||
-      proof.getUsedConstants.contains ``sorryAx then throwError "certificate is not independent"
+  return (← instantiateMVars canonical, ← instantiateMVars proof)
+
+private def kernelCheck (declName : Name) (params : List Name) (type proof : Expr)
+    (forbidden : Array Name) : MetaM Unit := do
+  let used := proof.getUsedConstants
+  if proof.hasFVar || proof.hasMVar || used.contains ``sorryAx || forbidden.any used.contains then
+    throwError "certificate is not independent"
   let d : Declaration := .thmDecl {
-    name := ci.name ++ `_lemmafield_transport, levelParams := ci.levelParams,
-    type := mkIff ci.type canonical, value := proof
+    name := declName, levelParams := params, type, value := proof
   }
   -- Synchronous kernel check. Do not use asynchronous evaluation or the unchecked insertion API.
   match (← getEnv).addDeclCore 100000000 1024 d none (doCheck := true) with
   | .error _ => throwError "Lean kernel rejected transport"
   | .ok _ => pure ()
+
+private def certify (ci : ConstantInfo) (w : Witness) : MetaM Json := do
+  let (canonical, proof) ← buildTransport ci.type w
+  kernelCheck (ci.name ++ `_lemmafield_transport) ci.levelParams (mkIff ci.type canonical) proof #[ci.name]
   return Json.mkObj [("name",toJson w.name),("canonicalExpr",← encoded ci.levelParams canonical)]
 
 /-- Bind every non-system referent to its compiled kernel type and body, recursively.
 For unfamiliar kinds of local declarations, withhold a structural index. -/
-private def localDefinitions (mod : Name) (e : Expr) : MetaM (Array Json) := do
+private def localDefinitions (mod : Name) (e : Expr) (portable : Bool) : MetaM (Array Json) := do
   let env ← getEnv
   let mut queue := e.getUsedConstants.toList
   let mut visited : NameSet := {}
   let mut definitions : Array (String × Json) := #[]
+  let mut bytes := 0
+  let mut referents := 0
   while let n :: more := queue do
     queue := more
     if visited.contains n then continue
     visited := visited.insert n
+    if portable then
+      referents := referents + 1
+      unless referents ≤ 4096 do throwError "constant reference budget exhausted"
     let some idx := env.getModuleIdxFor? n | throwError "unknown constant origin"
     let owner := env.header.moduleNames[idx.toNat]!
     if (`Init).isPrefixOf owner then
+      if portable then
+        let ci ← getConstInfo n
+        if ci.isUnsafe then throwError "unsafe pinned declaration"
+        if ci matches .axiomInfo _ then
+          unless #[``propext, ``Classical.choice, ``Quot.sound].contains n do
+            throwError "unsupported primitive axiom"
       continue
     unless owner == mod do throwError "unversioned module"
     unless definitions.size < 64 do throwError "local environment budget exhausted"
@@ -155,25 +217,64 @@ private def localDefinitions (mod : Name) (e : Expr) : MetaM (Array Json) := do
     unless info.safety matches .safe do throwError "unsafe local declaration"
     let t ← encoded info.levelParams info.type
     let v ← encoded info.levelParams info.value
-    let item := Json.arr #[toJson n.toString, toJson info.levelParams.length, t, v]
+    let mut item := Json.arr #[toJson n.toString, toJson info.levelParams.length, t, v]
+    if portable then
+      let .ok name := (symbol n).run' 1 | throwError "unsupported definition name"
+      let hint : Json := match info.hints with
+        | .opaque => .arr #["opaque"]
+        | .abbrev => .arr #["abbrev"]
+        | .regular h => .arr #["regular", toJson h.toNat]
+      item := .arr #["safe-def", name, toJson info.levelParams.length, hint, t, v]
+      bytes := bytes + item.compress.utf8ByteSize
+      unless bytes ≤ 48000 do throwError "local closure exceeds the exact-key byte budget"
     definitions := definitions.push (n.toString, item)
     queue := info.type.getUsedConstants.toList ++ info.value.getUsedConstants.toList ++ queue
   return (definitions.qsort fun a b => a.1 < b.1).map Prod.snd
 
-private def inspectType (mod : Name) (ci : ConstantInfo) : MetaM Json := do
+private def inspectType (mod : Name) (ci : ConstantInfo) (portable : Bool) : MetaM Json := do
+  if portable then
+    let env ← getEnv
+    let some idx := env.getModuleIdxFor? ci.name | throwError "unknown declaration owner"
+    unless env.header.moduleNames[idx.toNat]! == mod do throwError "declaration belongs to another source"
   if !(← isProp ci.type) then throwError "not a proposition"
-  let definitions ← localDefinitions mod ci.type
+  let definitions ← localDefinitions mod ci.type portable
   return Json.mkObj [
     ("name", toJson ci.name.toString), ("expr", ← encoded ci.levelParams ci.type),
     ("universes", toJson ci.levelParams.length), ("coreOnly", toJson definitions.isEmpty),
     ("localDefinitions", .arr definitions)
   ]
 
+structure Bridge where
+  left : Witness
+  right : Witness
+  rightExpr : Json
+  universeArity : Nat
+  normal : Json
+  closure : Array Json
+  deriving FromJson
+
+private def bridge (mod : Name) (pair : Bridge) : MetaM Json := do
+  let ci ← getConstInfo pair.left.name.toName
+  unless ci.levelParams.length == pair.universeArity do throwError "universe arity changed"
+  let .ok right := (readExpr ci.levelParams pair.rightExpr).run' 12000
+    | throwError "right statement could not be reconstructed"
+  unless (← encoded ci.levelParams right) == pair.rightExpr do throwError "right statement round trip failed"
+  unless (← localDefinitions mod ci.type true) == pair.closure &&
+      (← localDefinitions mod right true) == pair.closure do throwError "actual definition closure differs"
+  let (leftNormal, leftProof) ← buildTransport ci.type pair.left
+  let (rightNormal, rightProof) ← buildTransport right pair.right
+  unless (← encoded ci.levelParams leftNormal) == pair.normal &&
+      (← encoded ci.levelParams rightNormal) == pair.normal do throwError "normalized statements differ"
+  let proof ← instantiateMVars (← mkAppM ``Iff.trans #[leftProof, ← mkAppM ``Iff.symm #[rightProof]])
+  kernelCheck (ci.name ++ `_lemmafield_cross_file) ci.levelParams (mkIff ci.type right) proof
+    #[ci.name, pair.right.name.toName]
+  return Json.mkObj [("kernelChecked", true)]
+
 private def run (mode : String) (mod : Name) (ns : List String) (ws : Array Witness) : MetaM Json := do
   let mut rows := #[]
-  if mode == "inspect" then
+  if mode == "inspect-v2" || mode == "inspect-v1" then
     for n in ns do
-      let row ← try inspectType mod (← getConstInfo n.toName) catch _ => pure Json.null
+      let row ← try inspectType mod (← getConstInfo n.toName) (mode == "inspect-v2") catch _ => pure Json.null
       rows := rows.push row
   else if mode == "certify" then
     for w in ws do
@@ -190,9 +291,16 @@ def main (args : List String) : IO UInt32 := do
   if mode == "certify" then
     let j ← IO.ofExcept <| Json.parse (← (← IO.getStdin).readToEnd)
     witnesses ← IO.ofExcept <| fromJson? (α := Array Lemmafield.Structural.Witness) j
+  let mut pair : Option Lemmafield.Structural.Bridge := none
+  if mode == "bridge-v2" then
+    let j ← IO.ofExcept <| Json.parse (← (← IO.getStdin).readToEnd)
+    pair := some (← IO.ofExcept <| fromJson? j)
   initSearchPath (← findSysroot)
   let env ← importModules #[{module := moduleName.toName}] {}
-  let (j,_,_) ← (Lemmafield.Structural.run mode moduleName.toName ns witnesses).toIO
+  let operation := match pair with
+    | some b => Lemmafield.Structural.bridge moduleName.toName b
+    | none => Lemmafield.Structural.run mode moduleName.toName ns witnesses
+  let (j,_,_) ← operation.toIO
     {fileName := "<lemmafield-index>", fileMap := default} {env}
   IO.println j.compress
   return 0

@@ -1,0 +1,12 @@
+correct accepted
+different immutable SHA rejected
+commit mismatches workflow rejected
+unprotected ref rejected
+different environment rejected
+audience rejected
+repo id rejected
+self-hosted rejected
+pull request rejected
+other workflow rejected
+wrong branch rejected
+expired rejected

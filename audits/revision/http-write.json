@@ -1,0 +1,77 @@
+{
+  "startedUtc": "2026-12-01T15:27:34.260Z",
+  "finishedUtc": "2026-12-01T15:27:34.679Z",
+  "workerSha256": "576cd8954b2747ac80378c47b98db5331c562141a273d093abf392e167147193",
+  "environment": {
+    "node": "v22.16.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "uniqueBurst": {
+    "concurrency": 24,
+    "requests": 24,
+    "statuses": {
+      "202": 24
+    },
+    "wallMs": 51.771,
+    "p50Ms": 34.586,
+    "p95Ms": 38.068,
+    "p99Ms": 41.723
+  },
+  "warmReplay": {
+    "concurrency": 12,
+    "statuses": {
+      "200": 12
+    }
+  },
+  "mixedSameAndDifferentKeys": {
+    "offeredConcurrent": 32,
+    "differentKeys": 24,
+    "statuses": {
+      "200": 8,
+      "202": 24
+    },
+    "distinctCommitted": 24,
+    "stored": {
+      "catalog": 6,
+      "events": 6,
+      "submissions": 24,
+      "retry_keys": 24,
+      "pending": 24
+    },
+    "rateCharges": [
+      24,
+      24
+    ]
+  },
+  "coldReplay": {
+    "rateCharges": [
+      1,
+      1
+    ],
+    "freshDatabase": true,
+    "concurrency": 16,
+    "statuses": {
+      "200": 15,
+      "202": 1
+    },
+    "counts": {
+      "catalog": 6,
+      "events": 6,
+      "submissions": 1,
+      "retry_keys": 1,
+      "pending": 1
+    }
+  },
+  "afterFileReopenAndOneReviewerRejection": {
+    "catalog": 6,
+    "events": 6,
+    "submissions": 24,
+    "retry_keys": 24,
+    "pending": 23
+  },
+  "unknownPublicReads404": 24,
+  "privateReceiptsRecovered": 24,
+  "quota25": 429,
+  "changedBodyExistingKey": 409
+}

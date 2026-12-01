@@ -5,7 +5,8 @@ import { api, one, many, problem, searchable, sha, boundedInt, fold, idPattern }
 const prepared = (db,sql,...args) => db.prepare(sql).bind(...args);
 export const putObject = (db,digest,value) => prepared(db,'INSERT OR IGNORE INTO objects(digest,content) VALUES(?,?)',digest,value);
 export const readObject = async (db,digest) => (await one(db,'SELECT content FROM objects WHERE digest=?',digest))?.content;
-export const coreContextTypes = ['depends_on','builds_on','addresses','resolves'];
+const proofTypes=['depends_on','imports','kernel_uses'];
+export const coreContextTypes = [...proofTypes,'builds_on','addresses','resolves'];
 export function event(db,type,id,at,body) {
   return prepared(db,'INSERT INTO events(event,record_id,at,body) VALUES(?,?,?,?)',type,id,at,JSON.stringify(body));
 }
@@ -32,7 +33,7 @@ export function publication(db,item,indexes=[]) {
   const primary=indexes.find(form=>form.name===item.claims?.[0]);
   const mayAlias=kind==='theorem' && item.claims?.length===1 && primary;
   const aliasSql=mayAlias
-    ? "COALESCE((SELECT c.canonical_id FROM forms f JOIN catalog c ON c.id=f.record_id WHERE f.version=? AND f.hash=? AND f.canonical=? AND c.kind='theorem' LIMIT 1),?)"
+    ? "COALESCE((SELECT c.canonical_id FROM certified_forms f JOIN catalog c ON c.id=f.record_id WHERE f.version=? AND f.hash=? AND f.canonical=? AND c.kind='theorem' ORDER BY c.seq LIMIT 1),?)"
     : '?';
   const aliasArgs=mayAlias?[primary.version,primary.hash,primary.canonical,id]:[item.aliasOf??id];
   statements.push(prepared(db,
@@ -46,8 +47,7 @@ export function publication(db,item,indexes=[]) {
   statements.push(prepared(db,"INSERT OR IGNORE INTO edges(source,target,type) SELECT id,canonical_id,'equivalent_to' FROM catalog WHERE id=? AND is_alias=1",id));
   for (const name of item.claims??[]) statements.push(prepared(db,'INSERT INTO declarations(name,record_id) VALUES(?,?)',name,id));
   for (const form of indexes) {
-    statements.push(prepared(db,'INSERT INTO forms(version,hash,canonical,record_id,declaration,witness) VALUES(?,?,?,?,?,?)',
-      form.version,form.hash,form.canonical,id,form.name,JSON.stringify({scope:form.scope,witness:form.witness,certificate:form.certificate})));
+    statements.push(storeForm(db,id,form));
   }
   statements.push(prepared(db,'INSERT INTO counts(kind,n) SELECT kind,1 FROM catalog WHERE id=? AND is_alias=0 ON CONFLICT(kind) DO UPDATE SET n=n+1',id));
   if (kind==='conjecture') {
@@ -70,6 +70,25 @@ export function publication(db,item,indexes=[]) {
   statements.push(event(db,'published',id,published,{kind,record:api+'/records/'+id,edges:item.edges??[],supersedes:item.supersedes??null}));
   return statements;
 }
+function storeForm(db,id,form) {
+  const table=form.version==='lf-struct-v1'?'forms':'versioned_forms';
+  return prepared(db,'INSERT OR IGNORE INTO '+table+'(version,hash,canonical,record_id,declaration,witness) VALUES(?,?,?,?,?,?)',
+    form.version,form.hash,form.canonical,id,form.name,JSON.stringify({scope:form.scope,witness:form.witness,certificate:form.certificate}));
+}
+async function upgradeReferenceForms(db) {
+  const marker='reference-forms/2';
+  if(await one(db,'SELECT 1 FROM settings WHERE key=?',marker)) return;
+  const statements=[];
+  for(const record of base.filter(r=>r.name)) {
+    const row=await one(db,"SELECT json_extract(details,'$.challengeHash') AS digest FROM catalog WHERE id=?",record.id);
+    if(row?.digest!==assets.challengeHash) throw Error('Reference statement differs from the audited source');
+    for(const index of [assets.seedIndex,assets.previousIndex]) {
+      if(index[record.name]) statements.push(storeForm(db,record.id,index[record.name]));
+    }
+  }
+  statements.push(prepared(db,'INSERT OR IGNORE INTO settings VALUES(?,?)',marker,'complete'));
+  await db.batch(statements);
+}
 let initialized;
 export async function initialize(db) {
   // The D1 and the local adapter each refer to one logical database per worker.
@@ -82,7 +101,7 @@ export async function initialize(db) {
 }
 async function bootstrap(db) {
   const key='reference-corpus/1';
-  if (await one(db,'SELECT 1 FROM settings WHERE key=?',key)) {await upgradeIndexes(db);return;}
+  if (await one(db,'SELECT 1 FROM settings WHERE key=?',key)) {await upgradeIndexes(db);await upgradeReferenceForms(db);return;}
   const statements=[prepared(db,'INSERT OR IGNORE INTO inbox_size VALUES(1,0)'),prepared(db,'INSERT INTO settings(key,value) VALUES(?,?)',key,assets.proofHash),
     putObject(db,assets.proofHash,assets.proof),putObject(db,assets.challengeHash,assets.challenge)];
   const logHash=assets.reference.logDigest;
@@ -107,6 +126,7 @@ async function bootstrap(db) {
   statements.push(prepared(db,"INSERT INTO settings VALUES('indexes/2','complete')"));
   try { await db.batch(statements); }
   catch (error) { if (!await one(db,'SELECT 1 FROM settings WHERE key=?',key)) throw error; }
+  await upgradeReferenceForms(db);
 }
 // An upgrade from an early deployment backfills existing rows once, in restartable pages.
 // Fresh databases install these indexes as each record is published.
@@ -139,7 +159,7 @@ export async function getRecord(db,id) {
   const link=api+'/records/'+item.id;
   item.artifacts=item.proofHash?{lean:link+'/proof.lean',statement:link+'/challenge.lean',receipt:link+'/receipt',log:link+'/comparator.log'}:null;
   item.paper=item.paperHash?link+'/paper.md':null;
-  item.relationEvidence={depends_on:'editor-reviewed prerequisite',builds_on:'editor-reviewed research context',resolves:'reviewed correspondence of a verified proof to the open question',equivalent_to:'kernel-checked structural transport'};
+  item.relationEvidence={depends_on:'editor-reviewed prerequisite',imports:'immutable Lean module import',kernel_uses:'parent claim reachable from the checked Lean export; see verification.dependencyAudit.targets',builds_on:'editor-reviewed research context',resolves:'reviewed correspondence of a verified proof to the open question',equivalent_to:'kernel-checked structural transport'};
   item.inheritance=link+'/context';
   item.citation=link+'/citation.bib';
   item.equivalence=api+'/equivalence?id='+item.id;
@@ -201,7 +221,7 @@ export async function neighbors(db,id) {
 }
 export async function context(db,id,mode='research') {
   if (!['research','proof'].includes(mode)) problem(422,'invalid_mode','Choose research or proof.');
-  const types=mode==='proof'?['depends_on']:coreContextTypes;
+  const types=mode==='proof'?proofTypes:coreContextTypes;
   const markers=types.map(()=>'?').join(',');
   const walk='WITH RECURSIVE walk(id) AS (VALUES(?) UNION SELECT e.target FROM walk JOIN edges e ON e.source=walk.id WHERE e.type IN ('+markers+') LIMIT 513) ';
   const args=[id,...types];
@@ -233,13 +253,14 @@ export function orderContext(id,rows,edges,mode) {
     files.get(row.digest).records.push(row.id);
   }
   const embedded=new Set(order.map(row=>byId.get(row.extends_id)?.digest).filter(Boolean));
+  for(const e of edges) if(e.type==='imports') embedded.add(byId.get(e.target)?.digest);
   const artifacts=[...files.values()];
   return {root:id,mode,nodes:order.map(readSummary),edges,artifacts,imports:artifacts.filter(a=>!embedded.has(a.sha256)).map(a=>a.sha256),toolchain:leanVersion};
 }
 export async function equivalence(db,id,params=new URLSearchParams()) {
   const match=await one(db,'SELECT kind,canonical_id FROM catalog WHERE id=?',id);
   if (!match) return null;
-  const signatures=await many(db,'SELECT version,hash,declaration FROM forms WHERE record_id=?',id);
+  const signatures=await many(db,'SELECT version,hash,declaration FROM certified_forms WHERE record_id=? ORDER BY version DESC',id);
   const certificate=signatures.length?api+'/records/'+id+'/forms':null;
   if (match.kind!=='theorem' || !signatures.length) {
     return {relation:match.kind==='paper'&&certificate?'per_declaration':'unindexed',

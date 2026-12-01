@@ -1,0 +1,22 @@
+{
+  "positive": {
+    "matched": true,
+    "kernelChecked": true,
+    "version": "lf-struct-v2",
+    "hash": "ea566b63fbbcbb4ce6987c8e39809f7bbada1c1b6fe6ed0f4c1e123a57b333a9",
+    "method": "Iff.trans(left, Iff.symm(right))",
+    "sources": [
+      {
+        "name": "Independent.first",
+        "challengeSha256": "8a5228c414d7632b47733f6668cf4a1c489fb23c6f85a4bb5218fc340b28d1ac"
+      },
+      {
+        "name": "Independent.second",
+        "challengeSha256": "922c480bb38bded8c76a08c708c2af60010448bb356614a353191868d5b06649"
+      }
+    ]
+  },
+  "changedTransitiveDefinitionRejected": true,
+  "legacyReplay": true,
+  "migrated": "lf-struct-v2"
+}
