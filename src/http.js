@@ -92,6 +92,15 @@ async function checkToken(actual, expectedHash) {
   for (let i=0;i<64;i++) diff |= trial.charCodeAt(i)^expectedHash.charCodeAt(i);
   return diff === 0;
 }
+export async function submissionQuota(request,env) {
+  const db=dbOf(env),day=Math.floor(seconds()/86400),expires=(day+1)*86400;
+  const address=await sha((env.RATE_KEY??'')+':'+day+':'+(request.headers.get('CF-Connecting-IP')??'unknown'));
+  const local='submission:'+day+':'+address,global='submission:'+day;
+  const increment=key=>db.prepare('INSERT INTO limits(bucket,count,expires) VALUES(?,1,?) ON CONFLICT(bucket) DO UPDATE SET count=count+1').bind(key,expires);
+  const overBudget='SELECT 1 FROM limits WHERE (bucket=? AND count>?) OR (bucket=? AND count>?)';
+  return [increment(local),increment(global),db.prepare('INSERT INTO quota_guard SELECT 0 WHERE EXISTS('+overBudget+')').bind(local,24,global,256),
+    db.prepare('DELETE FROM limits WHERE bucket IN (SELECT bucket FROM limits WHERE expires<? LIMIT 4)').bind(seconds())];
+}
 async function limitWrite(request, env, type, perAddress, globalLimit) {
   const db = dbOf(env);
   const day = Math.floor(seconds()/86400);

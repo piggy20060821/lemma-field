@@ -15,6 +15,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from dependencies import AmbiguousOwner, check_bundle
+
 ROOT = Path(__file__).resolve().parents[1]
 ORIGIN = "https://lemma-field.moistswan1.chatgpt.site"
 NAME = re.compile(r"[A-Za-z_][A-Za-z_0-9']*(?:\.[A-Za-z_][A-Za-z_0-9']*)*")
@@ -43,13 +45,18 @@ def origin():
     return value
 
 
-def request_json(url, token, body=None):
-    request = Request(url, data=json.dumps(body).encode() if body is not None else None,
-                      headers={"Authorization": "Bearer " + token, "Accept": "application/json",
-                               "Content-Type": "application/json", "User-Agent": "Lemmafield-verifier/1"})
+def request_json(url, token, body=None, site_token=None, limit=MIB):
+    headers = {"Authorization": "Bearer " + token, "Accept": "application/json",
+               "Content-Type": "application/json", "User-Agent": "Lemmafield-verifier/1"}
+    if site_token is not None:
+        parts = urlsplit(url)
+        if parts.scheme != "https" or parts.username or parts.password or parts.scheme + "://" + parts.netloc != origin():
+            raise ValueError("Refusing private site access outside the configured HTTPS origin")
+        headers["OAI-Sites-Authorization"] = "Bearer " + site_token
+    request = Request(url, data=json.dumps(body).encode() if body is not None else None, headers=headers)
     with build_opener(NoRedirect()).open(request, timeout=30) as response:
-        data = response.read(MIB + 1)
-        if len(data) > MIB:
+        data = response.read(limit + 1)
+        if len(data) > limit:
             raise ValueError("Oversized controller response")
         return json.loads(data)
 
@@ -71,8 +78,27 @@ def bearer():
     return value
 
 
+def site_access(destination):
+    raw = os.environ.get("LEMMAFIELD_SITE_ACCESS")
+    if not raw:
+        return None
+    try:
+        config = json.loads(raw)
+    except ValueError:
+        raise ValueError("Invalid private site access configuration") from None
+    if (not isinstance(config, dict) or config.get("origin") != destination
+            or urlsplit(destination).scheme != "https"):
+        raise ValueError("Private site access does not match the exact HTTPS registry origin")
+    token = config.get("token")
+    if not isinstance(token, str) or not re.fullmatch(r"[!-~]{1,16384}", token):
+        raise ValueError("Invalid private site credential")
+    return token
+
+
 def publish_request(path, body):
-    return request_json(origin() + "/api/v1/ops/" + path, bearer(), body)
+    destination = origin()
+    site_token = site_access(destination)
+    return request_json(destination + "/api/v1/ops/" + path, bearer(), body, site_token, 16 * MIB)
 
 
 def validate_job(job):
@@ -166,13 +192,21 @@ def failure(kind):
 
 def verify(job):
     validate_job(job)
+    try:
+        dependencies = check_bundle(job.get("dependencies"), job["challenge"], job["proof"], job["claims"])
+    except AmbiguousOwner:
+        return failure("dependency_name_conflict")
+    except (ValueError, RecursionError):
+        return failure("dependency_manifest")
     with tempfile.TemporaryDirectory(prefix="lemmafield-job-") as temp:
         inputs = Path(temp)
-        # Only these six files cross the isolation boundary. In particular the
-        # lease and either form of API credential stay in the controller.
+        # Only frozen sources and fixed project configuration cross the boundary.
+        # The lease, OIDC and private site credentials stay in the controller.
         for filename in PROJECT_FILES:
             shutil.copyfile(ROOT / "seed" / filename, inputs / filename)
         (inputs / "claims.json").write_text(json.dumps(job["claims"]))
+        if dependencies:
+            (inputs / "dependencies.json").write_text(json.dumps(dependencies, ensure_ascii=False), encoding="utf-8")
         (inputs / "Challenge.lean").write_bytes(job["challenge"].encode("utf-8"))
         (inputs / "Solution.lean").write_bytes(job["proof"].encode("utf-8"))
         cmd = build_sandbox(inputs)
@@ -277,6 +311,25 @@ def smoke(state=None):
         })
 
 
+def dependency_smoke(state=None):
+    from dependency_smoke import cases, check
+    evidence = []
+    for label, job, expected, paths in cases():
+        started = time.monotonic()
+        checked = verify(job)
+        check(label, job, checked, expected, paths)
+        keys = ("outcome", "reason", "logDigest", "exports", "axiomAudit", "dependencyAudit", "kernels",
+                "commit", "policy", "comparatorExit", "isolation", "transcript")
+        evidence.append({"case": label, "claims": job["claims"], "proofSha256": job["proofHash"],
+                         "challengeSha256": job["challengeHash"], "wallMs": round((time.monotonic() - started) * 1000),
+                         **{k: checked[k] for k in keys if k in checked}})
+        print(label + ": " + checked["outcome"] + " (" + checked["logDigest"] + ")", flush=True)
+    if state is not None:
+        state.mkdir(mode=0o700, parents=True, exist_ok=True)
+        write_private(state / "dependency-receipts.json", {"version": 1, "arch": platform.machine(),
+                      "release": platform.release(), "kernels": 6, "cases": evidence})
+
+
 def drain(max_jobs=7, start_window=240):
     # A scheduled wake pays for a single toolchain download. The first lease is
     # handled by separate CI steps so an install failure can still be reported.
@@ -299,11 +352,17 @@ def drain(max_jobs=7, start_window=240):
 def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["once", "drain", "claim", "check", "report", "smoke"])
+    parser.add_argument("action", choices=["once", "drain", "claim", "check", "report", "smoke", "dependency-smoke"])
     parser.add_argument("--state", type=Path)
     args = parser.parse_args()
     if args.action == "smoke":
         smoke(args.state)
+        dependency_smoke(args.state)
+        for test in ("test_binding.py", "test_transport.py"):
+            subprocess.run([sys.executable, "-B", str(ROOT / "verifier" / test)], check=True)
+        return
+    if args.action == "dependency-smoke":
+        dependency_smoke(args.state)
         return
     if args.action in {"once", "drain"}:
         drain(max_jobs=1 if args.action == "once" else 7)

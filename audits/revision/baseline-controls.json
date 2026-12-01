@@ -1,0 +1,14 @@
+{
+  "leaseTrace": [
+    "lease expired",
+    "lease expired",
+    "lease expired",
+    "lease expired",
+    "one retry counted; identical replay not charged",
+    "one retry counted; identical replay not charged",
+    "one retry counted; identical replay not charged",
+    "one retry counted; identical replay not charged"
+  ],
+  "afterwardsStillDispatched": true,
+  "ordinaryPublicTaskShowsCheckpoint": true
+}

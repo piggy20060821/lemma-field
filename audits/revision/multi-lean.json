@@ -1,0 +1,20 @@
+{
+  "declarationOwners": {
+    "QA.identity": "FieldDeps.D2343a8a8506584a68b82b7389eed0559bb26c411f045d3b3b3fcc976048e34d3",
+    "QA.spare": "FieldDeps.D63f888de7bc15489abea1925bcbd85f935166c429a7b0ea52692894085c24903"
+  },
+  "measuredPaths": {
+    "QA.child": [
+      {
+        "declaration": "QA.identity",
+        "module": "2343a8a8506584a68b82b7389eed0559bb26c411f045d3b3b3fcc976048e34d3",
+        "path": [
+          "QA.child",
+          "QA.helper",
+          "QA.identity"
+        ]
+      }
+    ],
+    "QA.unused": []
+  }
+}

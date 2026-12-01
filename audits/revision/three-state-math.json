@@ -1,0 +1,33 @@
+{
+  "parent": "lf-t-0003",
+  "parentProofHash": "da2b34feaeb026d27818f242992cad17afdb1d74157082b4908ef498746ac866",
+  "claims": [
+    "FreshAgent.merge_three"
+  ],
+  "proofHash": "f95918d5652a991075fbf81ceff576650e99bb6971424c87243d04dae86fbf05",
+  "challengeHash": "13924482a3cd72b5974683599745e18789f547719f710b994c161117c8469c59",
+  "workerSha256": "dff89bdb784f328bed7092379e565c95bc49b3b543aa7d040a0c62915d699cae",
+  "usedAxioms": {
+    "FreshAgent.merge_three": [
+      "propext"
+    ]
+  },
+  "measuredKernelDependency": {
+    "FreshAgent.merge_three": [
+      {
+        "declaration": "Lemmafield.Automata.synchronize_list",
+        "module": "da2b34feaeb026d27818f242992cad17afdb1d74157082b4908ef498746ac866",
+        "path": [
+          "FreshAgent.merge_three",
+          "Lemmafield.Automata.synchronize_list"
+        ]
+      }
+    ]
+  },
+  "actualOwner": {
+    "Lemmafield.Automata.synchronize_list": "FieldDeps.Dda2b34feaeb026d27818f242992cad17afdb1d74157082b4908ef498746ac866"
+  },
+  "kernelMode": "lake comparator --paranoid",
+  "exportedOn": "Darwin, using only fixed, reviewed sources",
+  "paranoidAccepted": true
+}

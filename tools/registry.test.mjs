@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {openDatabase} from './local-db.mjs';
 import {openMirror,syncPage} from './mirror.mjs';
 import service from '../dist/server/index.js';
+import {trustedRelease} from '../src/auth.js';
 
 const origin='https://registry.test';
 const file=name=>readFileSync(new URL(name,import.meta.url),'utf8');
@@ -24,7 +25,7 @@ function harness(t) {
   const {binding,sqlite,close}=openDatabase();
   t.after(close);
   const reviewer=randomBytes(32).toString('hex'), verifier=randomBytes(32).toString('hex');
-  const env={DB:binding,REVIEWER_TOKEN:reviewer,localVerifier:token=>token===verifier};
+  const env={DB:binding,REVIEWER_IDENTITIES:JSON.stringify([{id:'test-reviewer',sha256:digest(reviewer),scopes:['read','decide','resume']}]),localVerifier:token=>token===verifier};
   const request=(path,method='GET',payload,token,extra={})=>new Request(new URL(path,origin),{
     method,headers:{...extra,...(token?{Authorization:'Bearer '+token}:{}),...(payload?{'Content-Type':'application/json'}:{})},...(payload?{body:JSON.stringify(payload)}:{})});
   const serve=req=>service.fetch(req,env);
@@ -34,7 +35,7 @@ function harness(t) {
     assert.equal(res.status,status,JSON.stringify(data));
     return data;
   }
-  return {api,serve,request,reviewer,verifier,sqlite,binding};
+  return {api,serve,request,reviewer,verifier,sqlite,binding,env};
 }
 test('every initial public proof has all artifacts and the actual per-target axiom audit',async t=>{
   const h=harness(t);
@@ -156,5 +157,62 @@ test('SSE resumes after a committed cursor and stays separate from conjecture pr
     assert.match(packet,/id: 6\nevent: published/);
   } finally {await reader.cancel();}
   await h.api('/records/lf-c-0001/receipt','GET',null,null,404);
+});
+test('mixed runner failures and expired leases stop at three; audited recovery requires its own scope',async t=>{
+  const h=harness(t),s=await h.api('/submissions','POST',contribution,null,202);
+  const r='/ops/review/'+s.id,verify='/ops/verification/'+s.id,status=()=>h.api('/submissions/'+s.id,'GET',null,s.receipt);
+  await h.api(r,'POST',{...approve,challenge,by:'untrusted display name'},h.reviewer);
+  assert.equal((await status()).review.by,'test-reviewer');
+  const claim=async()=>(await h.api('/ops/jobs','POST',{},h.verifier)).jobs[0];
+  const fail=job=>({lease:job.lease,proofHash:job.proofHash,challengeHash:job.challengeHash,outcome:'retry',logDigest:digest('test diagnostics'),reason:'runner_setup'});
+  const first=await claim();
+  await h.api(verify,'POST',fail(first),h.verifier);await h.api(verify,'POST',fail(first),h.verifier);
+  assert.equal((await status()).retry.remaining,2);assert.equal(await claim(),undefined);
+  h.sqlite.prepare('UPDATE submissions SET available_at=0 WHERE id=?').run(s.id);
+  const second=await claim();h.sqlite.prepare('UPDATE submissions SET available_at=0 WHERE id=?').run(s.id);
+  const third=await claim();assert.notEqual(second.lease,third.lease);
+  await h.api(verify,'POST',fail(second),h.verifier,409);
+  h.sqlite.prepare('UPDATE submissions SET available_at=0 WHERE id=?').run(s.id);
+  const stopped=await status();
+  assert.equal(stopped.status,'needs_review');assert.deepEqual(stopped.retry.history.map(a=>a.reason),['lease_expired','lease_expired','runner_setup']);
+  assert.equal(stopped.retry.nextAttemptAt,null);assert.equal(await claim(),undefined);
+  const resume={decision:'resume',reason:'Repaired the isolated runner installation.'};
+  const readToken='35'.repeat(32);
+  h.env.REVIEWER_IDENTITIES=JSON.stringify([...JSON.parse(h.env.REVIEWER_IDENTITIES),{id:'read-only',sha256:digest(readToken),scopes:['read']}]);
+  await h.api(r,'POST',resume,readToken,403);
+  await h.api(r,'POST',resume,h.reviewer);
+  assert.equal((await status()).retry.cycle,2);assert.equal((await status()).retry.history.length,3);
+  assert.equal(h.sqlite.prepare("SELECT reviewer FROM reviewer_actions WHERE decision='resume'").get().reviewer,'test-reviewer');
+  assert.ok(await claim());
+  await h.api('/records/'+s.id,'GET',null,null,404);
+});
+test('checkpoint free text requires explicit retrieval by task and sequence',async t=>{
+  const h=harness(t),rawText='Unreviewed participant text from a previous session';
+  const lease=await h.api('/leases','POST',{agent:rawText,id:'lf-c-0001'},null,201);
+  const msg={activity:'computation',records:['lf-t-0001'],note:rawText,nextStep:rawText};
+  await h.api('/frontier/lf-c-0001/checkpoints','POST',{...msg,records:['lf-t-ffff']},lease.lease,422);
+  await h.api('/frontier/lf-c-0001/checkpoints','POST',msg,lease.lease,201);
+  const {task}=await h.api('/leases','POST',{agent:'next',id:'lf-c-0001'},null,201);
+  assert(!JSON.stringify(task).includes(rawText));assert.deepEqual(task.checkpoints[0].records,['lf-t-0001']);
+  const res=await h.serve(h.request(task.checkpoints[0].raw));
+  assert.match(res.headers.get('content-disposition'),/attachment/);
+  assert.equal((await res.json()).data.note,rawText);
+});
+test('workflow policy binds checkout and verifier to a protected, approved release',()=>{
+  const sha='a'.repeat(40),env={GITHUB_VERIFIER_SHAS:sha};
+  const c={workflow_sha:sha,sha,ref_protected:'true',environment:'verification'};
+  assert(trustedRelease(c,env));
+  for(const delta of [{sha:'b'.repeat(40)},{workflow_sha:'b'.repeat(40)},{ref_protected:false},{environment:'other'}]) assert(!trustedRelease({...c,...delta},env));
+  assert(!trustedRelease(c,{}));
+});
+test('cold concurrent delivery consumes one slot per unique submission',async t=>{
+  const h=harness(t),key=randomBytes(32).toString('hex');
+  const requests=Array.from({length:24},(_,i)=>({body:{...contribution,title:'Check '+i},key:i===0?key:randomBytes(32).toString('hex')}));
+  requests.push(...Array(8).fill(requests[0]));
+  const responses=await Promise.all(requests.map(({body,key})=>h.serve(h.request('/api/v1/submissions','POST',body,null,{'Idempotency-Key':key}))));
+  assert.equal(responses.filter(r=>r.status===202).length,24);assert.equal(responses.filter(r=>r.status===200).length,8);
+  assert.equal(h.sqlite.prepare('SELECT pending FROM inbox_size').get().pending,24);
+  assert.deepEqual(h.sqlite.prepare("SELECT count FROM limits WHERE bucket LIKE 'submission:%'").all().map(r=>r.count),[24,24]);
+  await h.api('/submissions','POST',{...contribution,title:'Over the daily limit'},null,429);
 });
 

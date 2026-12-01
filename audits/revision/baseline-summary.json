@@ -1,0 +1,66 @@
+{
+  "commit": "fdc8adce7cd14bed660b9d037fb16b07a551554d",
+  "tree": "89b214f3309b772b32b6a0243767eee7e5e918a8",
+  "commitURL": "https://github.com/piggy20060821/lemma-field/commit/fdc8adce7cd14bed660b9d037fb16b07a551554d",
+  "runtimeSha256": {
+    "package.json": "8c7042db144239c1af85f6f1667324513665e6d5fa4aaaf072ec37d058039918",
+    "drizzle/0000_registry.sql": "3b7124e719958b27bf0c93f3e9c8c7f92a8fa5455809aed61cc1991f720fa684",
+    "drizzle/0001_versions_and_delivery.sql": "b2976a3425e586988cf7dea7d230cec4483a3a9d89cb26918aed5beb9d97f5c1",
+    "dist/server/index.js": "2108859cdd1eedbd8b2b849752975b86aa8c446232f7062a21abfbfee9213f62",
+    "tools/server.mjs": "97abb6bc0acedde839ab5cbd8011f4cbec55163abab58dd5db959976a8192d2a",
+    "tools/local-db.mjs": "ac940c8890a03551eb2a5b9d1ad0d25672f0c408dfa39133a60a6c47979d836e"
+  },
+  "benchmarkScriptSha256": "4ce42bb7c5c9a29bc3abfac4e78e42166279045f439d13a09aa025cc789e5bfc",
+  "originalResultSha256": "6a7ae290fb6628554c01ab936057c74de9179df822d510316e890111691526ed",
+  "repeatResultSha256": "770c8b00a97908be60671fca602096de9a17fd0cfbb093a07b8c309223426a54",
+  "repeatSqliteFileSha256": "c80dcb81b213a4a894194c338ca010ce1161c86c0b4fe5934d4695d2282dcf01",
+  "sizeBytes": 2087518208,
+  "counts": {
+    "catalog": 1000000,
+    "edges": 1195309,
+    "forms": 999999,
+    "declarations": 999999,
+    "events": 1000000
+  },
+  "origins": {
+    "benchmark-only": 999994,
+    "reference": 6
+  },
+  "began": "2026-12-01T15:04:54.432Z",
+  "ended": "2026-12-01T15:05:59.943Z",
+  "machine": {
+    "system": "macOS 26.5 (Darwin 25.5.0)",
+    "arch": "arm64",
+    "cpu": "Apple M3",
+    "logicalCores": 8,
+    "memoryGiB": 24,
+    "node": "v22.16.0"
+  },
+  "sqlite": "3.49.1",
+  "earlier": {
+    "concurrency": 8,
+    "n": 1024,
+    "wallMs": 1067.71,
+    "requestsPerSecond": 959.1,
+    "p50": 8.7216,
+    "p95": 17.0344,
+    "p99": 18.2246,
+    "max": 31.4735,
+    "serverPeakRssMiB": 109.22
+  },
+  "repeat": {
+    "concurrency": 8,
+    "n": 1024,
+    "wallMs": 1101.13,
+    "requestsPerSecond": 930,
+    "p50": 8.4029,
+    "p95": 17.5274,
+    "p99": 19.3375,
+    "max": 27.6144,
+    "serverPeakRssMiB": 95.23
+  },
+  "differencePercent": {
+    "requestsPerSecond": -3.034,
+    "p95": 2.894
+  }
+}

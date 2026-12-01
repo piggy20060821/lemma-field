@@ -10,7 +10,7 @@ const file=process.env.LEMMAFIELD_DATABASE??resolve(root,'data/registry.sqlite')
 if (file!==':memory:') mkdirSync(dirname(file),{recursive:true});
 const db=openDatabase(file),port=Number(process.env.PORT??4317);
 const origin='http://127.0.0.1:'+port;
-const env={DB:db.binding,PUBLIC_ORIGIN:origin,REVIEWER_TOKEN:process.env.REVIEWER_TOKEN,RATE_KEY:process.env.RATE_KEY};
+const env={DB:db.binding,PUBLIC_ORIGIN:origin,REVIEWER_IDENTITIES:process.env.REVIEWER_IDENTITIES,RATE_KEY:process.env.RATE_KEY};
 const server=createServer({requestTimeout:15000,headersTimeout:10000,maxHeaderSize:20000},async(req,res)=>{
   const abort=new AbortController();
   res.on('close',()=>abort.abort());

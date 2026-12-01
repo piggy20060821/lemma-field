@@ -37,7 +37,7 @@ python3 -B verifier/reproduce-reference.py
 
 ## Submit, cite, synchronize
 
-Use POST /api/v1/submissions with the schema at /openapi.json. The coding platform needs HTTP/JSON and no account. Store the returned receipt privately to follow the submission. Supply one Lean declaration for a theorem or the main claim names and Markdown manuscript for a paper. Set the extends field to a published theorem or paper ID to append a new Lean fragment to its exact source. Set supersedes to publish a new immutable version. A conjecture supplies its statement, significance and next step. The submission protocol includes artifact consent under Apache-2.0 for Lean and CC BY 4.0 for text.
+Use POST /api/v1/submissions with the schema at /openapi.json. The coding platform needs HTTP/JSON and no account. Store the returned receipt privately to follow the submission. Supply one Lean declaration for a theorem or the main claim names and Markdown manuscript for a paper. For module composition, send parents as an array of up to eight immutable record pins. Each pin accepts id plus exact version, proofHash and challengeHash. Contributing clients send their new Lean declarations. The registry freezes separate statement and solution modules for each parent. Older single-file clients can still use extends. Set supersedes to publish a new immutable version. A conjecture supplies its statement, significance and next step. The submission protocol includes artifact consent under Apache-2.0 for Lean and CC BY 4.0 for text.
 
 A reviewer supplies an independent challenge and assesses the correspondence of the formal targets to the prose, their significance and the coverage of the paper. A Linux verifier then checks the frozen challenge, exact source, allowed axioms, named targets and independent kernels. An affirmative review alone cannot publish a theorem. Sources, comparator transcript, machine-readable receipt, axiom dependencies and BibTeX are attached to the stable record ID. [Proof worker](verifier/README.md)
 
@@ -61,6 +61,11 @@ node tools/mirror.mjs "$origin" /tmp/lemmafield-mirror.sqlite --watch
 
 ## Evidence and operating scope
 
+- [Independent retry, identity, semantic and concurrency acceptance](audits/revision/revised-report.md) and [independent one-million-record replication](audits/revision/baseline-report.md).
+- Run `node tools/parent-graph-e2e.mjs --compile` to publish three independently verified fixture modules over loopback HTTP, import the verified child into an empty Lake workspace and check a further proof. [Linux receipts](verifier/fixtures/parent-graph.json).
+- Default research handoffs contain a fixed activity type, sequence and published record references. Contributors’ free text requires an explicit raw download. Existing local mirrors migrate their historical checkpoints on open.
+
+
 - [Independent GPT-6.2-Astra acceptance report](audits/independent.md), [independent reuse example](audits/IndependentReuse.lean), [local benchmark distributions](benchmarks/RESULTS.md), [machine-readable measurements](benchmarks/results.json).
 - [Independent Mathlib metadata benchmarks](audits/mathlib-evaluation/README.md) provide separate 10,000- and 100,000-record runs using named theorem and lemma statements from a pinned LeanDojo snapshot. [Private hosted acceptance and GitHub Actions](audits/hosted.md) records the actual deployment checks.
 - [Debian sandbox test results](verifier/smoke-results.json), [pinned reference receipt](verifier/reference-receipt.json), [real receipt for a derived theorem](tools/fixtures/merge-three.receipt.json). A fresh end-to-end run on a configured isolated Linux worker uses a new private directory as shown below.
@@ -72,7 +77,7 @@ python3 -B verifier/worker.py check --state "$state"
 node tools/acceptance-job.mjs finish "$state"
 ~~~
 
-- The release supports self-contained Lean Init/Std modules and a single inherited source bundle per submission. Bulk Mathlib ingest and general multi-package Lake projects are outside this release. Content-level equivalence is decided only for the supported fragment. Search evaluation includes 51,183 real Init/Std names and types and separate synthetic scaling tiers. The benchmark measures retrieval on a single machine.
+- The release supports pinned registry modules and the Lean distribution, up to eight direct parent records and 32 modules per verification. It resolves diamonds by source digest and records actual parent-claim usage per target from the checked kernel export. Arbitrary external Lake packages and bulk Mathlib ingestion remain unimplemented. Content-level equivalence is decided only for the supported fragment. Search evaluation includes 51,183 real Init/Std names and types and separate synthetic scaling tiers. The benchmark measures retrieval on a single machine.
 - Scientific significance and faithful formalization require an independent reviewer. Research leases preserve progress between agents. An external research agent has to claim and perform the work.
 - The deployable entry point is dist/server/index.js. Apply drizzle migrations in filename order to an SQLite-compatible database providing FTS5 and a D1 binding named DB. Private staging may also impose platform login. Before enabling internet submissions, designate a reviewer, set the GitHub identity bindings and check the complete hosted verification path. [Operations and trust boundary](SECURITY.md)
 

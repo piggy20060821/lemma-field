@@ -1,0 +1,18 @@
+{
+  "workerSha256": "576cd8954b2747ac80378c47b98db5331c562141a273d093abf392e167147193",
+  "mixedAttempts": [
+    "resource_limit",
+    "lease_expired",
+    "resource_limit"
+  ],
+  "holdStatus": "needs_review",
+  "remaining": 0,
+  "afterResume": {
+    "cycle": 2,
+    "attempts": 1
+  },
+  "scopedResume": true,
+  "clientSuppliedReviewerIgnored": true,
+  "legacyApprovedHeld": true,
+  "rawNoteAbsentFromDefaultDetailLeaseAndFeed": true
+}

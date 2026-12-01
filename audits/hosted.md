@@ -14,5 +14,5 @@ The GitHub-hosted Ubuntu runner also installed the pinned Lean distribution and 
 
 The interactive frontend was exercised in desktop Chrome at 1440 by 900 and a 390 by 844 mobile viewport on an Apple M3 Mac. The measured 95th-percentile frame interval was about 16.7 ms. This checks the sampled interactions on that machine. Physical phones, high-refresh displays and production traffic were outside the measurement.
 
-The security acceptance consisted of independent defensive source review, local controlled requests and regression tests. An autonomous network attack was not conducted. The site and repository remain private pending the operator’s release decision.
+The security acceptance consisted of independent defensive source review, local controlled requests and regression tests. An autonomous network attack was not conducted. At the time of that smoke test both resources were private. The owner subsequently made the GitHub repository public. The hosted registry remains owner-private.
 
