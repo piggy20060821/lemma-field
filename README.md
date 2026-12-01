@@ -62,12 +62,13 @@ node tools/mirror.mjs "$origin" /tmp/lemmafield-mirror.sqlite --watch
 ## Evidence and operating scope
 
 - [Independent retry, identity, semantic and concurrency acceptance](audits/revision/revised-report.md) and [independent one-million-record replication](audits/revision/baseline-report.md).
+- [Current release benchmark](benchmarks/current/RESULTS.md) measures synthetic catalogues at 10,000, 100,000 and 1,000,000 records. [Real Mathlib metadata on the same release](benchmarks/current/mathlib.json) covers 10,000 and 100,000 records with a separate query mix. Each file includes the environment, artifact digests and latency distributions.
 - [Real proof source storage benchmark](audits/source-storage/README.md) includes 1,024 complete mathlib4 modules and one complete proposition and proof from each module. The study reports source retrieval separately from certification and catalog search.
 - Run `node tools/parent-graph-e2e.mjs --compile` to publish three independently verified fixture modules over loopback HTTP, import the verified child into an empty Lake workspace and check a further proof. [Linux receipts](verifier/fixtures/parent-graph.json).
 - Default research handoffs contain a fixed activity type, sequence and published record references. Contributors’ free text requires an explicit raw download. Existing local mirrors migrate their historical checkpoints on open.
 
 
-- [Independent GPT-6.2-Astra acceptance report](audits/independent.md), [independent reuse example](audits/IndependentReuse.lean), [local benchmark distributions](benchmarks/RESULTS.md), [machine-readable measurements](benchmarks/results.json).
+- [Independent GPT-6.2-Astra acceptance report](audits/independent.md), [independent reuse example](audits/IndependentReuse.lean) and [historical baseline measurements](benchmarks/RESULTS.md).
 - [Independent Mathlib metadata benchmarks](audits/mathlib-evaluation/README.md) provide separate 10,000- and 100,000-record runs using named theorem and lemma statements from a pinned LeanDojo snapshot. [Private hosted acceptance and GitHub Actions](audits/hosted.md) records the actual deployment checks.
 - [Debian sandbox test results](verifier/smoke-results.json), [pinned reference receipt](verifier/reference-receipt.json), [real receipt for a derived theorem](tools/fixtures/merge-three.receipt.json). A fresh end-to-end run on a configured isolated Linux worker uses a new private directory as shown below.
 

@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "startedUtc": "2026-12-01T15:59:58.901Z",
+  "source": {
+    "dataset": "LeanDojo Benchmark 4 v2",
+    "creator": "Ryan Hsiang",
+    "doi": "10.5281/zenodo.15382959",
+    "url": "https://zenodo.org/records/15382959/files/leandojo_benchmark_4.tar.gz",
+    "license": "CC BY 4.0 (dataset)",
+    "archiveMd5": "1c7c4727e6d94ba79994408efe5f73dd",
+    "archiveSha256": "04ea2a858977db32d53ccdf7b51f0a5e0d505418d57d96c945914ff75886228c",
+    "source": {
+      "url": "https://github.com/leanprover-community/mathlib4",
+      "commit": "c44e0c8ee63ca166450922a373c7409c5d26b00b"
+    },
+    "mathlibPremisesScanned": 191176,
+    "matchedCommandHeads": 138603,
+    "conflictingDuplicateNamesExcluded": 1,
+    "uniqueEligibleTheoremsAndLemmas": 138601,
+    "samplingSalt": "lemmafield-leandojo-v2-sample-1",
+    "fullEligibleSha256": "4c9a4ae968ee56971379c1df583f8eaef06507986f5f7e6ede14d7fabd715f7b",
+    "rowFormat": "UTF-8 compact JSON array [full_name, mathlib_path, theorem_or_lemma, original_code] + LF",
+    "schemaVersion": 1,
+    "tiers": [
+      {
+        "total": 10000,
+        "selected": 9994,
+        "selectedSha256": "258a6185c64cbb8f35eb308fbe85b4ecdcb1fa96359aab972cb8fd6a20493bdc",
+        "filesRepresented": 3239,
+        "theoremCommands": 7679,
+        "lemmaCommands": 2315
+      },
+      {
+        "total": 100000,
+        "selected": 99994,
+        "selectedSha256": "b2d8b17a460cea622c343ea348d9413b5d41605edbb8b8e08e5e6f2a12fd71fc",
+        "filesRepresented": 5388,
+        "theoremCommands": 76593,
+        "lemmaCommands": 23401
+      }
+    ]
+  },
+  "runtimeHashes": {
+    "dist/server/index.js": "3574025a939ddbb0a975f2cf7f96927f5b9a6dc65decf7d8e9a0e7b6fee97bba",
+    "tools/server.mjs": "d80d51a96f8624d7b63049b5e751e41f7ebdfb2b8c073206280f88e96ac4cf92",
+    "tools/local-db.mjs": "8573aaa40d12665ceb7d917bbafaf24a55ae5dc7f76082c7518e664f332cf630",
+    "src/http.js": "4c8f50455eb855e9c2888dd72a202520d91db2b9163284b83998848ffa250511",
+    "drizzle/0000_registry.sql": "3b7124e719958b27bf0c93f3e9c8c7f92a8fa5455809aed61cc1991f720fa684",
+    "drizzle/0001_versions_and_delivery.sql": "b2976a3425e586988cf7dea7d230cec4483a3a9d89cb26918aed5beb9d97f5c1",
+    "drizzle/0002_verification.sql": "330f1bc7ec6818bd4c2124f22f04566c57bfc31b6a57e4e4e4b002f423d3fce9"
+  },
+  "environment": {
+    "os": "darwin",
+    "version": "26.5",
+    "arch": "arm64",
+    "node": "v22.16.0",
+    "cpu": "Apple M3",
+    "logicalCpu": 8,
+    "totalMemoryGiB": 24
+  },
+  "runs": [
+    {
+      "totalRows": 10000,
+      "metadataRows": 9994,
+      "referenceRows": 6,
+      "sqlite": "3.49.1",
+      "serialWarmupsPerEndpoint": 48,
+      "byEndpoint": {
+        "id": {
+          "requests": 512,
+          "concurrency": 1,
+          "wallMs": 153.8109,
+          "requestsPerSecond": 3328.76,
+          "p50Ms": 0.2764,
+          "p95Ms": 0.4008,
+          "p99Ms": 0.6997,
+          "maxMs": 1.1522
+        },
+        "exact_declaration": {
+          "requests": 512,
+          "concurrency": 1,
+          "wallMs": 138.5697,
+          "requestsPerSecond": 3694.89,
+          "p50Ms": 0.2396,
+          "p95Ms": 0.3418,
+          "p99Ms": 1.0167,
+          "maxMs": 1.6933
+        },
+        "fts_group": {
+          "requests": 512,
+          "concurrency": 1,
+          "wallMs": 227.3206,
+          "requestsPerSecond": 2252.33,
+          "p50Ms": 0.3322,
+          "p95Ms": 0.8007,
+          "p99Ms": 2.1946,
+          "maxMs": 6.4998
+        },
+        "fts_miss": {
+          "requests": 512,
+          "concurrency": 1,
+          "wallMs": 537.6567,
+          "requestsPerSecond": 952.28,
+          "p50Ms": 0.2846,
+          "p95Ms": 2.3541,
+          "p99Ms": 12.7604,
+          "maxMs": 104.9842
+        },
+        "keyset_page": {
+          "requests": 512,
+          "concurrency": 1,
+          "wallMs": 199.8317,
+          "requestsPerSecond": 2562.16,
+          "p50Ms": 0.3086,
+          "p95Ms": 0.7721,
+          "p99Ms": 1.5237,
+          "maxMs": 3.5025
+        },
+        "change_page": {
+          "requests": 512,
+          "concurrency": 1,
+          "wallMs": 125.3281,
+          "requestsPerSecond": 4085.28,
+          "p50Ms": 0.2001,
+          "p95Ms": 0.3162,
+          "p99Ms": 1.1688,
+          "maxMs": 6.3635
+        }
+      },
+      "mixed": {
+        "requests": 1024,
+        "concurrency": 8,
+        "wallMs": 178.9667,
+        "requestsPerSecond": 5721.73,
+        "p50Ms": 1.0153,
+        "p95Ms": 3.068,
+        "p99Ms": 4.3929,
+        "maxMs": 7.6912
+      },
+      "peakServerRssMiB": 111.86
+    },
+    {
+      "totalRows": 100000,
+      "metadataRows": 99994,
+      "referenceRows": 6,
+      "sqlite": "3.49.1",
+      "serialWarmupsPerEndpoint": 48,
+      "byEndpoint": {
+        "id": {
+          "requests": 512,
+          "concurrency": 1,
+          "wallMs": 120.012,
+          "requestsPerSecond": 4266.24,
+          "p50Ms": 0.2094,
+          "p95Ms": 0.2946,
+          "p99Ms": 0.5337,
+          "maxMs": 2.4535
+        },
+        "exact_declaration": {
+          "requests": 512,
+          "concurrency": 1,
+          "wallMs": 109.2868,
+          "requestsPerSecond": 4684.92,
+          "p50Ms": 0.1869,
+          "p95Ms": 0.2759,
+          "p99Ms": 0.681,
+          "maxMs": 2.4045
+        },
+        "fts_group": {
+          "requests": 512,
+          "concurrency": 1,
+          "wallMs": 244.2305,
+          "requestsPerSecond": 2096.38,
+          "p50Ms": 0.4572,
+          "p95Ms": 0.5114,
+          "p99Ms": 1.0155,
+          "maxMs": 1.444
+        },
+        "fts_miss": {
+          "requests": 512,
+          "concurrency": 1,
+          "wallMs": 92.6008,
+          "requestsPerSecond": 5529.11,
+          "p50Ms": 0.1603,
+          "p95Ms": 0.1937,
+          "p99Ms": 0.9414,
+          "maxMs": 1.5037
+        },
+        "keyset_page": {
+          "requests": 512,
+          "concurrency": 1,
+          "wallMs": 134.6891,
+          "requestsPerSecond": 3801.35,
+          "p50Ms": 0.248,
+          "p95Ms": 0.27,
+          "p99Ms": 0.8203,
+          "maxMs": 1.3878
+        },
+        "change_page": {
+          "requests": 512,
+          "concurrency": 1,
+          "wallMs": 93.2282,
+          "requestsPerSecond": 5491.9,
+          "p50Ms": 0.1622,
+          "p95Ms": 0.2104,
+          "p99Ms": 0.8474,
+          "maxMs": 1.2126
+        }
+      },
+      "mixed": {
+        "requests": 1024,
+        "concurrency": 8,
+        "wallMs": 167.5165,
+        "requestsPerSecond": 6112.83,
+        "p50Ms": 1.0775,
+        "p95Ms": 2.4392,
+        "p99Ms": 3.2122,
+        "maxMs": 7.5663
+      },
+      "peakServerRssMiB": 111.64
+    }
+  ],
+  "finishedUtc": "2026-12-01T16:00:06.407Z"
+}

@@ -19,7 +19,7 @@ const {openDatabase}=await imported('tools/local-db.mjs');
 const {searchable}=await imported('src/http.js');
 const sha=value=>createHash('sha256').update(value).digest('hex');
 const source=JSON.parse(readFileSync(join(scratch,'provenance.json')));
-const runtimeHashes=Object.fromEntries(['dist/server/index.js','tools/server.mjs','tools/local-db.mjs','src/http.js','drizzle/0000_registry.sql','drizzle/0001_versions_and_delivery.sql'].map(p=>[p,sha(readFileSync(join(project,p)))]));
+const runtimeHashes=Object.fromEntries(['dist/server/index.js','tools/server.mjs','tools/local-db.mjs','src/http.js','drizzle/0000_registry.sql','drizzle/0001_versions_and_delivery.sql','drizzle/0002_verification.sql'].map(p=>[p,sha(readFileSync(join(project,p)))]));
 const os=platform()==='darwin'?execFileSync('sw_vers',['-productVersion'],{encoding:'utf8'}).trim():release();
 const results={schemaVersion:1,startedUtc:new Date().toISOString(),source,runtimeHashes,environment:{os:platform(),version:os,arch:process.arch,node:process.version,cpu:cpus()[0].model,logicalCpu:cpus().length,totalMemoryGiB:totalmem()/2**30},runs:[]};
 const iso='2000-01-01T00:00:00Z',warm=48,count=512,mixed=1024;
