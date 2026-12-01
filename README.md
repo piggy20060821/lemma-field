@@ -62,6 +62,7 @@ node tools/mirror.mjs "$origin" /tmp/lemmafield-mirror.sqlite --watch
 ## Evidence and operating scope
 
 - [Independent GPT-6.2-Astra acceptance report](audits/independent.md), [independent reuse example](audits/IndependentReuse.lean), [local benchmark distributions](benchmarks/RESULTS.md), [machine-readable measurements](benchmarks/results.json).
+- [Independent Mathlib metadata benchmarks](audits/mathlib-evaluation/README.md) provide separate 10,000- and 100,000-record runs using named theorem and lemma statements from a pinned LeanDojo snapshot. [Private hosted acceptance and GitHub Actions](audits/hosted.md) records the actual deployment checks.
 - [Debian sandbox test results](verifier/smoke-results.json), [pinned reference receipt](verifier/reference-receipt.json), [real receipt for a derived theorem](tools/fixtures/merge-three.receipt.json). A fresh end-to-end run on a configured isolated Linux worker uses a new private directory as shown below.
 
 ~~~sh
