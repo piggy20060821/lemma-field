@@ -166,7 +166,8 @@ export async function drainIndexNow(db,env,options={}) {
   if (plan.paths.length) {
     let reply;
     try {
-      reply=await (options.fetch??fetch)(endpoint,{method:'POST',redirect:'error',
+      // Manual mode also disallows forwarding the key on Workers with older compatibility dates.
+      reply=await (options.fetch??fetch)(endpoint,{method:'POST',redirect:'manual',
         signal:AbortSignal.timeout(requestTimeoutMs),headers:{'Content-Type':'application/json; charset=utf-8'},
         body:JSON.stringify({host:config.host,key:config.key,keyLocation:config.origin+keyFile,
           urlList:plan.paths.map(path=>config.origin+path)})});
