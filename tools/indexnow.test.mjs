@@ -18,7 +18,7 @@ function setup(t) {
   const options={now:()=>now,fetch:async(where,init)=>{
     assert.equal(where,'https://api.indexnow.org/indexnow');
     assert.equal(init.method,'POST');
-    assert.equal(init.redirect,'error');
+    assert.equal(init.redirect,'manual');
     assert.ok(init.signal);
     const payload=JSON.parse(init.body);
     assert.equal(payload.host,'math.example');
@@ -40,6 +40,20 @@ function setup(t) {
   const run=(overrides={})=>drainIndexNow(db.binding,env,{...options,...overrides});
   return {db,log,options,add,edge,journal,run,tick:dt=>{now+=dt}};
 }
+
+test('a provider redirect stays unacknowledged and never contacts its destination',async t=>{
+  const h=setup(t); h.add(id('t',1));
+  let attempts=0;
+  const result=await h.run({fetch:async (where,init)=>{
+    attempts++;
+    assert.equal(where,'https://api.indexnow.org/indexnow');
+    assert.equal(init.redirect,'manual');
+    return new Response(null,{status:307,headers:{Location:'https://other.example/'}});
+  }});
+  assert.equal(attempts,1);assert.equal(result.httpStatus,307);
+  assert.equal(result.acceptedUrls,0);assert.equal(result.catalogCursor,0);
+  assert.ok(result.nextAttemptAt>1000);
+});
 
 test('the ownership file is root-scoped, UTF-8, host-bound and never embeds the key in its path',async()=>{
   const keyUrl=origin+'/indexnow-key.txt';
