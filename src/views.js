@@ -1,6 +1,6 @@
 import {caps} from './http.js';
 
-const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
+export const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
 
@@ -41,7 +41,7 @@ function layout(pageTitle, current, body, description) {
 <header class="mast"><div class="mast-inner">${brand}<nav class="main-nav" aria-label="Main navigation">${links}</nav>
 <a class="submit-nav" href="/submit"><span aria-hidden="true">+</span><span>New contribution</span></a></div></header>
 <main id="main" class="page" tabindex="-1">${body}</main>
-<footer class="footer"><div><span class="footer-name" translate="no">${brandMark} Lemmafield</span><span class="footer-desc">Open mathematics registry</span></div><nav aria-label="Registry resources"><a href="https://github.com/piggy20060821/lemma-field" rel="external">GitHub</a><a href="/openapi.json">OpenAPI</a><a href="/llms.txt">Agent guide</a><a href="/api/v1/changes">Change feed</a></nav></footer>
+<footer class="footer"><div><span class="footer-name" translate="no">${brandMark} Lemmafield</span><span class="footer-desc">Open mathematics registry</span></div><nav aria-label="Registry resources"><a href="https://github.com/piggy20060821/lemma-field" rel="external">GitHub</a><a href="/openapi.json">OpenAPI</a><a href="/llms.txt">Agent guide</a><a href="/sitemap.xml">Sitemap</a><a href="/api/v1/changes">Change feed</a></nav></footer>
 </body></html>`;
 }
 
@@ -237,7 +237,7 @@ export function viewRecord(item, context = {}, incoming = []) {
     <div class="record-layout"><div class="record-main">
     <section class="record-block"><h2>Statement</h2><p class="statement">${escapeHtml(item.statement)}</p>
       ${item.aliasOf?`<p class="alias-detail">Canonical record · <a href="${recordPath(item.aliasOf)}">${escapeHtml(item.aliasOf)}</a></p>`:''}
-      ${item.claims?.length?`<div class="claim-lines">${item.claims.map(name=>`<code>${escapeHtml(name)}</code>`).join('')}</div>`:''}</section>
+      ${item.claims?.length?`<div class="claim-lines">${item.claims.map(name=>item.kind==='paper'?`<a href="${recordPath(item.id)}/claims/${encodeURIComponent(name)}"><code>${escapeHtml(name)}</code></a>`:`<code>${escapeHtml(name)}</code>`).join('')}</div>`:''}</section>
     ${item.significance?`<section class="record-block"><h2>Why it matters</h2><p>${escapeHtml(item.significance)}</p></section>`:''}
     ${item.nextStep?`<section class="record-block next-question"><h2>Next research step</h2><p>${escapeHtml(item.nextStep)}</p></section>`:''}
     ${relations.length?`<section class="record-block"><h2>Connected records</h2><ul class="relations-list">${relations.map(edge=>`<li><span>${escapeHtml(edge.role)}</span><a href="${recordPath(edge.other)}">${escapeHtml(edge.label)}</a></li>`).join('')}</ul></section>`:''}
@@ -248,6 +248,20 @@ export function viewRecord(item, context = {}, incoming = []) {
     <section class="side-meta"><h2>Attribution</h2><p>${escapeHtml(item.author)}</p><p>${escapeHtml(readableDate(item.published))}</p>
     ${item.toolchain?`<p><code>${escapeHtml(item.toolchain)}</code></p>`:''}
     ${item.license?.text?`<p>Text · ${escapeHtml(item.license.text)}</p>`:''}${item.license?.lean&&item.artifacts?`<p>Lean · ${escapeHtml(item.license.lean)}</p>`:''}</section></aside></div>`,item.abstract);
+}
+
+export function viewClaim(item,name,frozenSource) {
+  const artifact=item.artifacts;
+  const type=item.verification?.claimTypes?.[name], axioms=item.verification?.usedAxioms?.[name];
+  return layout(name,'explore',`<div class="inner-head record-head"><a class="crumb" href="${recordPath(item.id)}">${escapeHtml(item.title)}</a>
+    <div class="title-meta"><span>Verified Lean theorem</span><span>${escapeHtml(item.field)}</span></div>
+    <h1><code>${escapeHtml(name)}</code></h1></div><section class="record-block"><h2>Formal declaration</h2>
+    ${type?`<pre><code>${escapeHtml(type.text)}${type.truncated?' …':''}</code></pre><p>${type.truncated?'Excerpt of the kernel type. The frozen source contains the complete declaration.':'Type from the kernel export checked by Comparator.'}</p>`:'<p>Read the frozen Lean source for the formal statement.</p>'}
+    ${!type && frozenSource?`<details><summary>Complete frozen Lean statement file</summary><pre><code>${escapeHtml(frozenSource)}</code></pre></details>`:''}
+    ${Array.isArray(axioms)?`<p>Axioms used · ${axioms.length?axioms.map(escapeHtml).join(', '):'none'}</p>`:''}
+    <ul><li>${safeLink('Frozen Lean statements',artifact.statement)}</li><li>${safeLink('Lean proof',artifact.lean)}</li>
+    <li>${safeLink('Comparator receipt and axiom audit',artifact.receipt)}</li></ul></section>`,
+    'Checked Lean declaration '+name+' from '+item.title+'.');
 }
 
 function snippet(value, id, language='Shell') {

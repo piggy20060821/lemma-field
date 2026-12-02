@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.piggy20060821/lemmafield",
+  "title": "LemmaField",
+  "description": "Search verified Lean theorems, retrieve proofs and dependencies, and submit new results for review.",
+  "repository": {
+    "url": "https://github.com/piggy20060821/lemma-field",
+    "source": "github"
+  },
+  "version": "1.1.0",
+  "websiteUrl": "https://lemma-field.moistswan1.chatgpt.site",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://lemma-field.moistswan1.chatgpt.site/api/mcp"
+    }
+  ]
+}

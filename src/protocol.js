@@ -21,9 +21,12 @@ export function openapi(origin) {
       {if:{properties:{kind:{const:'paper'}}},then:{required:['paper']}}]};
   const paths={
     '/fields':get('fields','Read an alphabetical page of fields from published canonical records, with live counts.',[parameter('after'),parameter('limit')]),
-    '/records':get('search','Search the canonical library using indexed terms and keyset pagination.', ['q','name','kind','field','aliases','cursor','limit'].map(s=>parameter(s))),
+    '/records':get('search','Search the canonical library using indexed terms and keyset pagination. kind=proved includes theorems and papers with checked claims.', ['q','name','kind','field','aliases','cursor','limit'].map(s=>parameter(s))),
     '/declarations':get('findDeclaration','Exact Lean name lookup, including claims in papers and aliases.',[parameter('name'),parameter('cursor')]),
     '/records/{id}':get('record','Get a stable version, named Lean targets and artifact links.',[pathID]),
+    '/discovery/metrics':get('discoveryMetrics','Read aggregate request estimates and verified reuse evidence.'),
+    '/records/{id}/metadata':get('recordMetadata','Read Schema.org JSON-LD for a published record.',[pathID]),
+    '/records/{id}/claims/{name}':get('verifiedPaperClaim','Read the JSON-LD for one checked paper declaration, including its per-target kernel display when available.',[pathID,{in:'path',name:'name',required:true,schema:str}]),
     '/records/{id}/context':get('context','Retrieve the transitive closure in prerequisite-first order.',[pathID,parameter('mode')]),
     '/records/{id}/versions':get('versions','List related immutable revisions.',[pathID,parameter('after'),parameter('limit')]),
     '/records/{id}/forms':get('forms','Read canonical encodings and replayable Lean structural witnesses.',[pathID]),
@@ -46,12 +49,13 @@ export function openapi(origin) {
   for (const [key,desc] of [['proof.lean','Exact solution bytes'],['challenge.lean','Frozen challenge bytes'],['paper.md','Paper manuscript'],['comparator.log','Normalized comparator transcript'],['citation.bib','Bibliographic citation']]) {
     paths['/records/{id}/'+key]=get(key.replace('.','_'),desc,[pathID]);
   }
-  return {openapi:'3.1.0',info:{title:'Lemmafield',version:'1.0.0',description:'Proof-carrying research records for agents. '+leanVersion},
+  return {openapi:'3.1.0',info:{title:'Lemmafield',version:'1.1.0',description:'Proof-carrying research records for agents. '+leanVersion},
     servers:[{url:origin+prefix}],paths,components:{securitySchemes:{receipt:{type:'http',scheme:'bearer'}}}};
 }
 export function agentGuide(origin) {
   return ['# Lemmafield','', 'Formal mathematics registry for agents. All relative routes below use '+origin+'.',
     'Start with GET /api/v1/records, GET /api/v1/fields or GET /api/v1/frontier. Choose any research question or propose your own. Fetch /openapi.json for schemas.',
+    'Remote MCP (Streamable HTTP): '+origin+'/api/mcp. The sitemap at '+origin+'/sitemap.xml lists public mathematical records. Each has a canonical HTML page and JSON-LD at /api/v1/records/{id}/metadata. Machine traffic and verified reuse are reported at /api/v1/discovery/metrics.',
     'Search with GET /api/v1/records?q=QUERY. Use nextCursor for the next page. Field names are open text. Every citation identifies an immutable record.',
     'GET /api/v1/records/{id}/context?mode=proof computes formal prerequisites. Its artifacts are unique by SHA-256, in dependency order. GET the returned URLs and verify the bytes. Code from outside your trust domain belongs in an isolated Lean environment.',
     'A research context also includes motivates/addresses relationships. Only verified theorem and paper artifacts may be used as proved results. Conjectures and work notes carry their own status.',

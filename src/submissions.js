@@ -272,7 +272,12 @@ export async function finishVerification(request,env,id) {
       input.auditMethod!=='Lake.Check.checkAxioms/whitelist-subtraction' ||
       (input.runId!=null && (typeof input.runId!=='string'||!/^\d{1,24}$/.test(input.runId))))
     problem(422,'receipt_policy','The attestation must match the exact isolation, target, kernel and export policy.');
-  const verdict={comparatorExit:input.comparatorExit,policy:input.policy,commit:input.commit,exports:input.exports,configSha256:input.configSha256,
+  const types=input.claimTypes;
+  if (types!=null && (typeof types!=='object' || Array.isArray(types) ||
+      Object.keys(types).length!==item.claims.length || item.claims.some(name=>!Object.hasOwn(types,name) ||
+        typeof types[name]?.text!=='string' || !types[name].text.length || [...types[name].text].length>2400 ||
+        typeof types[name].truncated!=='boolean'))) problem(422,'claim_types','Invalid per-target kernel type display.');
+  const verdict={...(types?{claimTypes:Object.fromEntries(item.claims.map(n=>[n,{text:types[n].text,truncated:types[n].truncated}]))}:{}),comparatorExit:input.comparatorExit,policy:input.policy,commit:input.commit,exports:input.exports,configSha256:input.configSha256,
     auditMethod:input.auditMethod,rawLogDigest:input.rawLogDigest,runId:input.runId??null,tool:input.tool,mode:input.mode,status:'accepted',toolchain:input.toolchain,
     kernels:input.kernels,isolation:input.isolation,axioms:input.permittedAxioms,usedAxioms:audit,targets:input.claims,
     proofHash:row.proof_hash,challengeHash:row.challenge_hash,logDigest:input.logDigest,

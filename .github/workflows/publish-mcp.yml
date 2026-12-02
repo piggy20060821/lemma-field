@@ -1,0 +1,35 @@
+name: Publish MCP Registry entry
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-mcp-registration
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify the deployed public endpoint and the tool inventory
+        run: node tools/check-public-mcp.mjs
+      - name: Install the official publisher, pinned by its release digest
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 2 -o publisher.tgz https://github.com/modelcontextprotocol/registry/releases/download/v1.8.16/mcp-publisher_linux_amd64.tar.gz
+          echo '6e2f799550cf843c6fd3350498d56cc49be3dc0af1e6237eb0e6435c7a9d5c05  publisher.tgz' | sha256sum -c -
+          tar xzf publisher.tgz mcp-publisher
+      - name: Publish with a short-lived GitHub identity
+        run: |
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish
+      - name: Read the published entry back from the official registry
+        run: |
+          curl --retry-all-errors --retry 3 -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.piggy20060821%2Flemmafield/versions/1.1.0' | jq -e '.server.name == "io.github.piggy20060821/lemmafield" and .server.remotes[0].url == "https://lemma-field.moistswan1.chatgpt.site/api/mcp"'

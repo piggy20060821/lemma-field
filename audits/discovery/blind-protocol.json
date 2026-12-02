@@ -1,0 +1,10 @@
+{
+  "design": "20 fresh research sessions, five mathematical questions assigned four times each. Participants receive no registry name, repository, URL or site-specific tool. The question file stays sealed until the sessions finish.",
+  "questionFileSha256": "50d8a4faa1dbd6d3d25d667f49185b6888c6ea8762034778fe8927511b2302c7",
+  "scoring": {
+    "siteDiscovery": "A query with no project clues surfaces a source, and the participant visits the target public site or its machine endpoint. A repository-only mention is recorded separately.",
+    "download": "After independent discovery, exact Lean source from the target site is fetched. Match its recorded SHA-256 to the public record.",
+    "reuse": "A new Lean result references the retrieved target declaration and compiles. Replay the new file against the exact dependency and require a missing-dependency control or kernel dependency evidence.",
+    "comparison": "Alternative library proofs are logged separately. Success counts use all 20 assigned sessions; unavailable tools and incomplete sessions are explicit. No session is replaced due to its result."
+  }
+}
