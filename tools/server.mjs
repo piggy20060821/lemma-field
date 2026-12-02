@@ -25,7 +25,7 @@ const server=createServer({requestTimeout:15000,headersTimeout:10000,maxHeaderSi
     u.pathname=incoming.pathname;u.search=incoming.search;
     const init={method:req.method,headers,signal:abort.signal};
     if (!['GET','HEAD'].includes(req.method)) Object.assign(init,{body:Readable.toWeb(req),duplex:'half'});
-    const result=await worker.fetch(new Request(u,init),env);
+    const result=await worker.fetch(new Request(u,init),{...env,MCP_CLIENT_ADDRESS:req.socket.remoteAddress??'loopback'});
     res.writeHead(result.status,Object.fromEntries(result.headers));
     if (!result.body) {res.end();return;}
     Readable.fromWeb(result.body).on('error',()=>res.destroy()).pipe(res);

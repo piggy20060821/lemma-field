@@ -162,16 +162,21 @@ def dependency_audit(solution_export, ref, bundle, claims):
 def audit(export, names):
     root = WORK / "audit"
     root.mkdir()
-    proc = subprocess.run(["/opt/lean/bin/lean", "--run", "/verifier/Audit.lean", str(export), *names],
+    proc = subprocess.run(["/opt/lean/bin/lean", "--run", "/verifier/Audit.lean", "--with-types", str(export), *names],
                           cwd=root, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL, check=False)
-    if proc.returncode or len(proc.stdout) > 32000:
+    if proc.returncode or len(proc.stdout) > 248000:
         raise RuntimeError("Official axiom closure audit failed")
-    rows = json.loads(proc.stdout)
+    data = json.loads(proc.stdout)
+    rows, types = data["axioms"], data["types"]
+    if set(types) != set(names) or any(
+            not isinstance(item.get("text"), str) or not 0 < len(item["text"]) <= 2400
+            or not isinstance(item.get("truncated"), bool) for item in types.values()):
+        raise RuntimeError("Invalid kernel claim text")
     if set(rows) != set(names) or any(
             not isinstance(acc, list) or any(a not in AXIOMS for a in acc) for acc in rows.values()):
         raise RuntimeError("Invalid axiom audit result")
-    return rows
+    return rows, types
 
 
 def control_check():
@@ -275,7 +280,7 @@ def judge():
     if outcome == "accepted":
         result["kernels"] = KERNELS
         result["exports"] = {"challenge": digest_file(spec_export), "solution": digest_file(solution_export)}
-        result["axiomAudit"] = audit(solution_export, names)
+        result["axiomAudit"], result["claimTypes"] = audit(solution_export, names)
         result["auditMethod"] = "Lake.Check.checkAxioms/whitelist-subtraction"
         result["rawLogDigest"] = log_hash
         if bundle:

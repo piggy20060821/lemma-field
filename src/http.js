@@ -118,7 +118,7 @@ function boundedInt(params,key,def,min,max) {
   return n;
 }
 function searchable(item) {
-  return fold([item.title,item.name,item.author,item.field,item.statement,item.abstract,...(item.claims??[]),...(item.tags??[])].join(' '));
+  return fold([item.title,item.name,item.author,item.field,item.statement,item.abstract,...(item.claims??[]),...Object.values(item.verification?.claimTypes??{}).map(t=>t.text),...(item.tags??[])].join(' '));
 }
 
 export { api, kinds, idPattern, namePattern, hashPattern, caps, sha, random, hex, stamp, seconds, fold, RequestError, problem, missing, content, list, distinct, readJson, response, json, html, text, dbOf, one, many, write, changed, tokenFrom, checkToken, limitWrite, boundedInt, searchable };

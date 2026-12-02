@@ -21,7 +21,7 @@ function compact(item) {
 }
 function readSummary(row) {
   const item=JSON.parse(row.summary);
-  return {...item,aliasOf:row.canonical_id===item.id?null:row.canonical_id};
+  return {...item,...(row.paper_claims?{claims:JSON.parse(row.paper_claims)}:{}),aliasOf:row.canonical_id===item.id?null:row.canonical_id};
 }
 
 // All publication effects, including the deduplication decision, run in one SQL transaction.
@@ -171,12 +171,13 @@ export async function getRecord(db,id) {
 }
 export function listingQuery(params) {
   const q=(params.get('q')??'').trim(), kind=params.get('kind')??'', field=params.get('field')??'';
-  if (q.length>200 || field.length>100 || kind && !['theorem','paper','conjecture'].includes(kind))
+  if (q.length>200 || field.length>100 || kind && !['theorem','paper','conjecture','proved'].includes(kind))
     problem(422,'invalid_filter','Check the query length, field and record kind.');
   const limit=boundedInt(params,'limit',24,1,60);
   const cursor=boundedInt(params,'cursor',Number.MAX_SAFE_INTEGER,1,Number.MAX_SAFE_INTEGER);
   const filters=['c.seq < ?'],args=[cursor];
-  if (kind) {filters.push('c.kind=?');args.push(kind);}
+  if (kind==='proved') filters.push("c.kind IN ('theorem','paper')");
+  else if (kind) {filters.push('c.kind=?');args.push(kind);}
   if (field) {filters.push('c.field=?');args.push(field);}
   let from='catalog c';
   const exact=params.get('name');
@@ -200,7 +201,7 @@ export function listingQuery(params) {
   }
   // FTS5 can visit posting lists in descending rowid order and stop at the page boundary.
   const sort=from.startsWith('search')?'search.rowid':'c.seq';
-  return {sql:'SELECT c.seq,c.summary,c.canonical_id FROM '+from+' WHERE '+filters.join(' AND ')+' ORDER BY '+sort+' DESC LIMIT ?',
+  return {sql:"SELECT c.seq,c.summary,c.canonical_id, CASE WHEN c.kind='paper' THEN json_extract(c.details,'$.claims') END AS paper_claims FROM "+from+' WHERE '+filters.join(' AND ')+' ORDER BY '+sort+' DESC LIMIT ?',
     args:[...args,limit+1],limit};
 }
 export async function listing(db,params) {
