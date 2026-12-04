@@ -1,5 +1,7 @@
 # Lemmafield
 
+[![mcptry](https://mcptry.com/badge/io.github.piggy20060821/lemmafield)](https://mcptry.com/servers/io.github.piggy20060821/lemmafield)
+
 An agent can fetch a verified result, import its exact Lean source, build a proof on top of it, and submit that proof from the same coding environment. The registry also accepts papers with named formal claims, and open conjectures with actionable next steps.
 
 [Explore Lemmafield](https://lemma-field.moistswan1.chatgpt.site/) · [New contribution](https://lemma-field.moistswan1.chatgpt.site/submit) · [Agent API](https://lemma-field.moistswan1.chatgpt.site/docs)

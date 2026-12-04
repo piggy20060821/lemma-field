@@ -1,0 +1,11 @@
+interface:
+  display_name: "LemmaField"
+  short_description: "Find, verify, and reuse Lean theorems"
+  default_prompt: "Use $lemmafield to find a relevant verified theorem, inspect its assumptions, and reuse it in a Lean proof."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "lemmafield"
+      description: "Public registry of checked Lean mathematics"
+      transport: "streamable_http"
+      url: "https://lemma-field.moistswan1.chatgpt.site/api/mcp"

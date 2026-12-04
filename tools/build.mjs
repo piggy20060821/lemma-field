@@ -13,6 +13,13 @@ if (reference.outcome!=='accepted'||reference.comparatorExit!==0||reference.proo
   throw Error('Reference proofs, frozen statements and verification evidence must match before building.');
 const assets={css,client,model,modelTag:hash(model),proof,challenge,config,reference,targets,proofHash:hash(proof),challengeHash:hash(challenge),
   cssTag:hash(css),clientTag:hash(client),seedIndex:JSON.parse(seedIndex).declarations,previousIndex:JSON.parse(previousIndex).declarations};
+const skillFiles=['SKILL.md','scripts/inherit.mjs','agents/openai.yaml'];
+assets.skillFiles=Object.fromEntries(await Promise.all(skillFiles.map(async file=>{
+  const body=await read('skills/lemmafield/'+file);
+  return [file,{body,tag:hash(body)}];
+})));
+const icon=await readFile(new URL('public/lemmafield-icon.png',root));
+assets.icon={base64:icon.toString('base64'),tag:hash(icon)};
 for (const form of [...Object.values(assets.seedIndex),...Object.values(assets.previousIndex)]) {
   if (form && (hash(form.canonical)!==form.hash || form.certificate.challengeSha256!==reference.challengeHash))
     throw Error('Stale semantic witness');
