@@ -7,6 +7,7 @@ import service from '../dist/server/index.js';
 import {handleMcp} from '../src/mcp.js';
 
 const origin='https://registry.test',version='2026-07-28',ns='io.modelcontextprotocol/';
+const manifest=JSON.parse(readFileSync(new URL('../server.json',import.meta.url)));
 const client={name:'contract-client',version:'1'};
 const headers={'content-type':'application/json',accept:'application/json, text/event-stream'};
 const names=['search_theorems','find_equivalent_theorems','get_formal_proof','get_dependencies','get_verification_receipt','find_open_problems','submit_theorem','get_research_updates'];
@@ -37,11 +38,19 @@ function harness(t) {
 test('modern discovery and legacy stateless handshake interoperate on one transport',async t=>{
   const h=harness(t),discovery=await h.rpc('server/discover'),d=(await discovery.json()).result;
   assert.deepEqual(d.supportedVersions,[version,'2025-11-25','2025-06-18']);
-  assert.equal(d.resultType,'complete');assert.equal(d._meta[ns+'serverInfo'].version,'1.1.0');assert.deepEqual(d.capabilities,{tools:{}});
+  assert.equal(d.resultType,'complete');assert.equal(d._meta[ns+'serverInfo'].version,manifest.version);assert.deepEqual(d.capabilities,{tools:{}});
   assert.equal(discovery.headers.get('Mcp-Session-Id'),null);
   const list=(await (await h.rpc('tools/list')).json()).result;
   assert.deepEqual(list.tools.map(r=>r.name),names);assert.equal(list.cacheScope,'public');
   for(const entry of list.tools) {
+    function checkDescriptions(schema,path) {
+      for (const [key,child] of Object.entries(schema.properties??{})) {
+        assert.ok(child.description?.trim(),path+'.'+key);
+        checkDescriptions(child,path+'.'+key);
+      }
+      if (schema.items) checkDescriptions(schema.items,path+'[]');
+    }
+    checkDescriptions(entry.inputSchema,entry.name);
     assert.equal(entry.inputSchema.type,'object');
     assert.equal(entry.annotations.readOnlyHint,entry.name!=='submit_theorem');
   }
@@ -208,4 +217,27 @@ test('new theorem and paper publications expose their verified Lean bytes throug
       }
     }
   }
+});
+
+test('published skill files and the registry icon serve the release bytes anonymously',async()=>{
+  const files=[
+    ['/lemmafield-icon.png','public/lemmafield-icon.png','image/png'],
+    ...[['SKILL.md','text/markdown'],['scripts/inherit.mjs','text/javascript'],['agents/openai.yaml','text/yaml']].map(([file,type])=>['/skills/lemmafield/'+file,'skills/lemmafield/'+file,type]),
+  ];
+  for (const [path,local,mime] of files) {
+    const req=new Request(origin+path);
+    const res=await service.fetch(req,{PUBLIC_ORIGIN:origin});
+    const expected=readFileSync(new URL('../'+local,import.meta.url));
+    assert.equal(res.status,200);assert.equal(res.headers.get('Content-Type').split(';')[0],mime);
+    assert.deepEqual(Buffer.from(await res.arrayBuffer()),expected);
+    const tag='"'+createHash('sha256').update(expected).digest('hex')+'"';
+    assert.equal(res.headers.get('ETag'),tag);
+    assert.equal((await service.fetch(new Request(req,{headers:{'If-None-Match':tag}}),{PUBLIC_ORIGIN:origin})).status,304);
+    if (mime==='image/png') {
+      assert.equal(new URL(manifest.icons[0].src).pathname,path);
+      assert.equal(expected.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+      assert.equal(expected.readUInt32BE(16),256);assert.equal(expected.readUInt32BE(20),256);
+    }
+  }
+  assert.equal((await service.fetch(new Request(origin+'/skills/lemmafield/constructor'),{PUBLIC_ORIGIN:origin})).status,404);
 });

@@ -1,6 +1,9 @@
 name: Publish MCP Registry entry
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [server.json]
 permissions:
   contents: read
 concurrency:
@@ -10,7 +13,7 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 14
     permissions:
       contents: read
       id-token: write
@@ -19,7 +22,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Verify the deployed public endpoint and the tool inventory
-        run: node tools/check-public-mcp.mjs
+        run: |
+          for attempt in {1..12}; do
+            if node tools/check-public-mcp.mjs; then exit 0; fi
+            if [ "$attempt" -lt 12 ]; then sleep 30; fi
+          done
+          exit 1
       - name: Install the official publisher, pinned by its release digest
         working-directory: ${{ runner.temp }}
         run: |
@@ -32,4 +40,6 @@ jobs:
           "$RUNNER_TEMP/mcp-publisher" publish
       - name: Read the published entry back from the official registry
         run: |
-          curl --retry-all-errors --retry 3 -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.piggy20060821%2Flemmafield/versions/1.1.0' | jq -e '.server.name == "io.github.piggy20060821/lemmafield" and .server.remotes[0].url == "https://lemma-field.moistswan1.chatgpt.site/api/mcp"'
+          registry_path=$(jq -r '(.name | @uri) + "/versions/" + (.version | @uri)' server.json)
+          curl --retry-all-errors --retry 3 -fsS "https://registry.modelcontextprotocol.io/v0.1/servers/$registry_path" |
+            jq -e --slurpfile expected server.json '.server as $s | $expected[0] as $e | $s.name == $e.name and $s.version == $e.version and $s.remotes == $e.remotes and $s.icons == $e.icons'

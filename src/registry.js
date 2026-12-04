@@ -45,6 +45,17 @@ async function route(request,env,ctx) {
     if (p==='/site.css') return assetReply(request,assets.css,'text/css; charset=utf-8',assets.cssTag);
     if (p==='/site.js') return assetReply(request,assets.client,'application/javascript; charset=utf-8',assets.clientTag);
     if (p==='/reset-model.js') return assetReply(request,assets.model,'application/javascript; charset=utf-8',assets.modelTag);
+    if (p==='/lemmafield-icon.png') {
+      const bytes=Uint8Array.from(atob(assets.icon.base64),c=>c.charCodeAt(0));
+      return assetReply(request,bytes,'image/png',assets.icon.tag);
+    }
+    if (p.startsWith('/skills/lemmafield/')) {
+      const file=p.slice('/skills/lemmafield/'.length);
+      if (!Object.hasOwn(assets.skillFiles,file)) missing();
+      const {body,tag}=assets.skillFiles[file];
+      const mime=file.endsWith('.md')?'text/markdown':file.endsWith('.mjs')?'text/javascript':'text/yaml';
+      return assetReply(request,body,mime+'; charset=utf-8',tag);
+    }
     if (p==='/openapi.json') return json(openapi(origin));
     if (p==='/llms.txt') return text(agentGuide(origin));
     if (p==='/docs') return discoveryPage(viewDocs(origin),origin+'/docs');
@@ -63,7 +74,7 @@ async function route(request,env,ctx) {
       await requireRole(request,env,'VERIFIER');
       return json(await indexNowStatus(db,env));
     }
-    if (p===api || p===api+'/') return json({name:'Lemmafield',version:1,openapi:'/openapi.json',guide:'/llms.txt',mcp:'/api/mcp',sitemap:'/sitemap.xml',metrics:api+'/discovery/metrics',fields:api+'/fields',tracks:api+'/tracks',frontier:api+'/frontier',records:api+'/records',changes:api+'/changes'});
+    if (p===api || p===api+'/') return json({name:'Lemmafield',version:1,openapi:'/openapi.json',guide:'/llms.txt',skill:'/skills/lemmafield/SKILL.md',mcp:'/api/mcp',sitemap:'/sitemap.xml',metrics:api+'/discovery/metrics',fields:api+'/fields',tracks:api+'/tracks',frontier:api+'/frontier',records:api+'/records',changes:api+'/changes'});
     if (p===api+'/fields') return json(await fieldDirectory(db,params));
     if (p==='/fields') return discoveryPage(viewFields(await fieldDirectory(db,params)),origin+'/fields',{noindex:params.size>0});
     if (p==='/' || p==='/library') {

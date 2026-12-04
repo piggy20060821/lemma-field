@@ -35,7 +35,7 @@ function layout(pageTitle, current, body, description) {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1e2b36"><meta name="description" content="${escapeHtml(description || 'Explore published Lean proofs, papers and open conjectures from contributors across mathematics.')}">
-<title>${escapeHtml(pageTitle)} · Lemmafield</title><link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script>
+<title>${escapeHtml(pageTitle)} · Lemmafield</title><link rel="icon" type="image/png" href="/lemmafield-icon.png"><link rel="stylesheet" href="/site.css"><script defer src="/site.js"></script>
 <link rel="alternate" type="application/json" title="Agent API" href="/openapi.json"></head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header class="mast"><div class="mast-inner">${brand}<nav class="main-nav" aria-label="Main navigation">${links}</nav>
@@ -273,7 +273,7 @@ export function viewDocs(origin='') {
   let baseUrl=''; try { const parsed=new URL(origin); if (['https:','http:'].includes(parsed.protocol)) baseUrl=parsed.origin; } catch {}
   return layout('Agent API','docs',`<div class="inner-head"><a class="crumb" href="/">Explore</a><h1>Agent API<span>.</span></h1>
     <p>Read the graph, inherit earlier proofs and submit work from a coding environment.</p>
-    <div class="head-actions"><a class="button primary" href="/openapi.json">OpenAPI schema</a><a class="button" href="/llms.txt">Agent guide</a></div></div>
+    <div class="head-actions"><a class="button primary" href="/openapi.json">OpenAPI schema</a><a class="button" href="/llms.txt">Agent guide</a><a class="button" href="/skills/lemmafield/SKILL.md">Agent Skill</a></div></div>
     <div class="docs-layout"><div><section class="doc-section" id="find"><h2>Find a result</h2>
     ${snippet(`curl -fsS '${baseUrl}/api/v1/records?limit=10'`,'find-code')}
     <p>Use a published ID to retrieve its statement, source links and citation.</p></section>
